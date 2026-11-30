@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WealthDash" />
+  <title>WealthDash — Net Worth & 38-Yr Projection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #f4f6fa;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f8fafc;
+      --bg-header: #0f172a;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --bottom-nav-h: 64px;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-surface-alt: #1e293b;
+      --bg-header: #020617;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.15);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      transition: background 0.2s ease, color 0.2s ease;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      background: var(--bg-header);
+      color: #f8fafc;
+      padding: env(safe-area-inset-top) 20px 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 60px;
+      padding: 8px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 17px;
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sync-status {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .sync-status.ok { color: #4ade80; background: rgba(34, 197, 94, 0.14); }
+    .sync-status.err { color: #f87171; background: rgba(248, 113, 113, 0.14); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+      min-height: 36px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-dark {
+      background: rgba(255,255,255,0.08);
+      color: #f8fafc;
+      border-color: rgba(255,255,255,0.16);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: transparent;
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 12px; min-height: 32px; }
+
+    /* Desktop Top Tabs */
+    .nav-tabs-wrap {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      position: sticky;
+      top: 60px;
+      z-index: 40;
+    }
+
+    .nav-tabs {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      padding: 13px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab .tab-icon { display: none; font-size: 18px; }
+    .nav-tab:hover { color: var(--text-primary); }
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-pos { background: var(--green-soft); color: var(--green); }
+    .badge-neg { background: var(--red-soft); color: var(--red); }
+
+    /* Cards & Charts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-surface-alt);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+    }
+
+    td.num, th.num { text-align: right; }
+    tr:last-child td { border-bottom: none; }
+    tr.total-row td {
+      background: var(--bg-surface-alt);
+      font-weight: 700;
+      border-top: 2px solid var(--border-strong);
+    }
+
+    /* Editable Inputs */
+    input.cell-input, select.cell-input {
+      width: 100%;
+      min-width: 85px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px; /* Prevents iOS auto-zoom on focus */
+    }
+
+    input.cell-input.num {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    input.cell-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--bg-surface);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    /* Sub-tabs inside Ledgers */
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .subtabs::-webkit-scrollbar { display: none; }
+
+    .subtab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .subtab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Sliders & Settings */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .field-group {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+    }
+
+    .field-label span.val {
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 24px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .notice-box {
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.3);
+      color: var(--text-primary);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+
+    /* Mobile Export Drawer / Tools Bar */
+    .mobile-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    /* MOBILE APP BOTTOM NAVIGATION */
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .desktop-only { display: none !important; }
+
+      body {
+        padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 16px);
+      }
+
+      .topbar { padding: env(safe-area-inset-top) 14px 0 14px; }
+      .container { padding: 14px; }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .kpi-card:first-child {
+        grid-column: span 2; /* Full width hero Net Worth card */
+        background: linear-gradient(135deg, var(--bg-surface), var(--accent-soft));
+        border-color: var(--accent);
+      }
+
+      .kpi-card:first-child .kpi-value { font-size: 26px; }
+      .kpi-value { font-size: 17px; }
+      .kpi-card { padding: 14px; }
+
+      .chart-box { height: 250px; }
+
+      /* Fixed Bottom App Bar */
+      .nav-tabs-wrap {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 0 4px env(safe-area-inset-bottom) 4px;
+        border-top: 1px solid var(--border);
+        border-bottom: none;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+        z-index: 100;
+      }
+
+      .nav-tabs {
+        justify-content: space-around;
+        gap: 0;
+      }
+
+      .nav-tab {
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        padding: 8px 4px;
+        font-size: 11px;
+        border-bottom: none;
+        border-top: 2.5px solid transparent;
+        gap: 3px;
+        min-height: var(--bottom-nav-h);
+      }
+
+      .nav-tab .tab-icon { display: block; }
+      .nav-tab.active {
+        border-bottom-color: transparent;
+        border-top-color: var(--accent);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">₹</div>
+        <div>
+          <div class="brand-title">WealthDash</div>
+          <div class="brand-sub" id="headerMeta">Age 23 → 60 | FY 2026</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="syncStatus" class="sync-status">Connecting…</span>
+        <button class="btn btn-primary btn-sm" onclick="syncFromGoogleSheet(true)" title="Sync Sheet">↻ Sync</button>
+        <button class="btn btn-dark btn-sm" id="themeToggle" title="Toggle Theme">🌙</button>
+        <button class="btn btn-dark btn-sm desktop-only" onclick="exportJSON()">⬇ JSON</button>
+        <button class="btn btn-dark btn-sm desktop-only" onclick="exportCSV()">⬇ CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-tabs-wrap">
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-tab="dashboard">
+        <span class="tab-icon">📊</span>
+        <span>Overview</span>
+      </button>
+      <button class="nav-tab" data-tab="ledgers">
+        <span class="tab-icon">💼</span>
+        <span>Ledgers</span>
+      </button>
+      <button class="nav-tab" data-tab="epf-eps">
+        <span class="tab-icon">🏛️</span>
+        <span>EPF & EPS</span>
+      </button>
+      <button class="nav-tab" data-tab="projections">
+        <span class="tab-icon">🚀</span>
+        <span>Projections</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: EXECUTIVE DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="kpi-grid" id="dashboardKpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Asset Allocation</div>
+              <div class="card-subtitle">Portfolio split by asset class</div>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="allocationChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="trajTitle">38-Year Wealth Trajectory</div>
+              <div class="card-subtitle">Nominal vs. Inflation-Adjusted Corpus</div>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="trajectoryChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Asset Class Summary</div>
+            <div class="card-subtitle">Swipe horizontally to inspect full metrics</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th class="num">Invested</th>
+                <th class="num">Current</th>
+                <th class="num">P&L</th>
+                <th class="num">Return %</th>
+                <th class="num">Alloc %</th>
+                <th class="num">CAGR</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="mobile-tools">
+        <button class="btn btn-sm" onclick="exportJSON()">⬇ Backup JSON</button>
+        <button class="btn btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+        <button class="btn btn-sm" onclick="resetData()">↺ Re-Sync Sheet</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: ASSET LEDGERS -->
+    <section id="tab-ledgers" class="tab-panel">
+      <div class="subtabs" id="ledgerSubtabs">
+        <button class="subtab active" data-ledger="stocks">Stocks (IN & US)</button>
+        <button class="subtab" data-ledger="mutualFunds">Mutual Funds</button>
+        <button class="subtab" data-ledger="silver">Silver</button>
+        <button class="subtab" data-ledger="gold">Gold</button>
+        <button class="subtab" data-ledger="savings">Savings</button>
+        <button class="subtab" data-ledger="bonds">Bonds</button>
+        <button class="subtab" data-ledger="fds">FDs</button>
+        <button class="subtab" data-ledger="rds">RDs</button>
+      </div>
+      <div id="ledgerContent"></div>
+    </section>
+
+    <!-- TAB 3: EPF & EPS TRACKER -->
+    <section id="tab-epf-eps" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">EPF Contribution Ledger</div>
+            <div class="card-subtitle">Included in Net Worth</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="addRow('epf')">+ Add FY</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>FY</th>
+                <th class="num">Prev Bal (₹)</th>
+                <th class="num">Employee (₹)</th>
+                <th class="num">Employer (₹)</th>
+                <th class="num">VPF (₹)</th>
+                <th class="num">Rate %</th>
+                <th class="num">Interest (₹)</th>
+                <th class="num">Closing (₹)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="epfTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">EPS Pension Calculator</div>
+            <div class="card-subtitle">(Pensionable Salary × Service) / 70</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="addRow('eps')">+ Add FY</button>
+        </div>
+        <div class="notice-box">
+          <strong>Note:</strong> Estimated EPS pension is tracked for retirement income reference and <strong>excluded</strong> from Liquid Net Worth.
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>FY</th>
+                <th class="num">Monthly Contrib (₹)</th>
+                <th class="num">Service (Yrs)</th>
+                <th class="num">Avg Salary (₹)</th>
+                <th class="num">Monthly Pension (₹)</th>
+                <th class="num">Annual Pension (₹)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="epsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROJECTIONS & SETTINGS -->
+    <section id="tab-projections" class="tab-panel">
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Macro & Horizon Settings</div>
+              <div class="card-subtitle">Real-time projection sliders</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle40YrSip" />
+              <span>Include 40-Yr SIP in MF</span>
+            </label>
+          </div>
+          <div class="settings-grid" id="macroSettingsGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">40-Year Step-Up SIP Simulator</div>
+              <div class="card-subtitle">Standalone Mutual Fund SIP projection</div>
+            </div>
+          </div>
+          <div class="settings-grid" id="sipSimulatorInputs" style="margin-bottom: 14px;"></div>
+          <div class="kpi-grid" id="sipSimulatorKpis" style="margin-bottom: 0;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Expected CAGR Assumptions (% p.a.)</div>
+            <div class="card-subtitle">Category compounding rates</div>
+          </div>
+        </div>
+        <div class="settings-grid" id="cagrSettingsGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="projTableTitle">Multi-Asset Projection Table</div>
+            <div class="card-subtitle">Year-by-year nominal & real compounding</div>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height: 440px; overflow-y: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Age</th>
+                <th>Year</th>
+                <th class="num">Stocks</th>
+                <th class="num">MF</th>
+                <th class="num">Gold/Silver</th>
+                <th class="num">EPF</th>
+                <th class="num">Fixed/Cash</th>
+                <th class="num">Nominal Total</th>
+                <th class="num">Real (Today's ₹)</th>
+              </tr>
+            </thead>
+            <tbody id="projectionTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 1. Dynamic PWA Manifest & Offline Service Worker Setup
+    (function initPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#2563eb"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="280">₹</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
+
+      const manifest = {
+        name: 'WealthDash — Personal Net Worth',
+        short_name: 'WealthDash',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#0f172a',
+        theme_color: '#0f172a',
+        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(link);
+
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        const swCode = `
+          const CACHE = 'wealthdash-v1';
+          self.addEventListener('install', e => {
+            e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+            self.skipWaiting();
+          });
+          self.addEventListener('fetch', e => {
+            if (e.request.url.includes('script.google.com')) return;
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbxffbehQdcEN83CfXO2vHMB-emD7B_M53GVC-v0Q1831FKvP5zBXmnwT1kpY8WwD2vTRg/exec';
+    const STORAGE_KEY = 'networth_dashboard_state_v3';
+
+    const DEFAULT_STATE = {
+      settings: {
+        currentAge: 23,
+        retirementAge: 60,
+        financialYear: 2026,
+        inflationRate: 6.0,
+        stepUpRate: 7.0,
+        usdInr: 92.32,
+        include40YrSip: false,
+        otherAssets: 0,
+        liabilities: 0,
+        sipStartMonthly: 5000,
+        sipStepUp: 7.0,
+        sipCap: 70000,
+        sipReturn: 7.0,
+        cagr: {
+          stocks: 9.0,
+          mutualFunds: 7.0,
+          gold: 7.0,
+          silver: 7.0,
+          fds: 7.0,
+          rds: 6.5,
+          epf: 8.25,
+          bonds: 7.5,
+          savings: 3.5
+        }
+      },
+      savings: [], stocks: [], usStocks: [], mutualFunds: [],
+      silver: [], gold: [], bonds: [], fds: [], rds: [], epf: [], eps: []
+    };
+
+    let state = loadState();
+    let activeLedger = 'stocks';
+    let allocationChartInstance = null;
+    let trajectoryChartInstance = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return structuredClone(DEFAULT_STATE);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function pickVal(row, candidates, fallback = '') {
+      const keys = Object.keys(row);
+      for (const c of candidates) {
+        const normC = c.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const match = keys.find(k => k.toLowerCase().replace(/[^a-z0-9]/g, '') === normC);
+        if (match !== undefined && row[match] !== '' && row[match] !== null) return row[match];
+      }
+      for (const c of candidates) {
+        const normC = c.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const partial = keys.find(k => k.toLowerCase().replace(/[^a-z0-9]/g, '').includes(normC));
+        if (partial !== undefined && row[partial] !== '' && row[partial] !== null) return row[partial];
+      }
+      return fallback;
+    }
+
+    function numVal(row, candidates, fallback = 0) {
+      const v = pickVal(row, candidates, fallback);
+      if (typeof v === 'number') return isNaN(v) ? fallback : v;
+      const cleaned = String(v).replace(/[₹$,%\s,]/g, '');
+      const n = parseFloat(cleaned);
+      return isNaN(n) ? fallback : n;
+    }
+
+    function pctVal(row, candidates, fallback = 0) {
+      let n = numVal(row, candidates, fallback);
+      if (n > 0 && n < 1) n = +(n * 100).toFixed(4);
+      return n;
+    }
+
+    function applySheetData(data) {
+      if (data.settings && typeof data.settings === 'object') {
+        const s = data.settings;
+        const getS = (k, def) => {
+          const entry = Object.entries(s).find(([label]) => label.toLowerCase().includes(k.toLowerCase()));
+          if (!entry) return def;
+          const v = typeof entry[1] === 'number' ? entry[1] : parseFloat(String(entry[1]).replace(/[₹$,%\s,]/g, ''));
+          return isNaN(v) ? def : v;
+        };
+        const getPct = (k, def) => {
+          let v = getS(k, def);
+          if (v > 0 && v < 1) v = +(v * 100).toFixed(4);
+          return v;
+        };
+
+        state.settings.currentAge = getS('Current Age', state.settings.currentAge);
+        state.settings.retirementAge = getS('Retirement Age', state.settings.retirementAge);
+        state.settings.financialYear = getS('Current Financial Year', state.settings.financialYear);
+        state.settings.inflationRate = getPct('Expected Inflation Rate', state.settings.inflationRate);
+        state.settings.usdInr = getS('USD to INR Exchange Rate', state.settings.usdInr);
+        state.settings.otherAssets = getS('Other Assets', 0);
+        state.settings.liabilities = getS('Total Liabilities', 0);
+
+        state.settings.cagr.stocks = getPct('Stocks Expected Return', state.settings.cagr.stocks);
+        state.settings.cagr.mutualFunds = getPct('Mutual Funds Expected Return', state.settings.cagr.mutualFunds);
+        state.settings.cagr.gold = getPct('Gold Expected Return', state.settings.cagr.gold);
+        state.settings.cagr.silver = getPct('Silver Expected Return', state.settings.cagr.silver);
+        state.settings.cagr.fds = getPct('Fixed Deposits (FD) Return', state.settings.cagr.fds);
+        state.settings.cagr.rds = getPct('Recurring Deposits (RD) Return', state.settings.cagr.rds);
+        state.settings.cagr.epf = getPct('EPF Interest Rate', state.settings.cagr.epf);
+        state.settings.cagr.bonds = getPct('Bonds Expected Yield', state.settings.cagr.bonds);
+        state.settings.cagr.savings = getPct('Savings Expected Return', state.settings.cagr.savings);
+
+        const sipFlag = Object.entries(s).find(([label]) => label.toLowerCase().includes('include 40-year sip'));
+        if (sipFlag) state.settings.include40YrSip = String(sipFlag[1]).toLowerCase() === 'yes';
+      }
+
+      if (Array.isArray(data.stocks)) {
+        state.stocks = data.stocks.map(r => ({
+          name: String(pickVal(r, ['Stock / Company Name', 'Stock', 'Name'], '')),
+          qty: numVal(r, ['Qty', 'Quantity', 'Shares'], 0),
+          avgPrice: numVal(r, ['Avg Price', 'Buy Price', 'Avg'], 0),
+          currentPrice: numVal(r, ['Current Price', 'LTP', 'CMP', 'Price'], 0)
+        }));
+      }
+
+      if (Array.isArray(data.usStocks)) {
+        state.usStocks = data.usStocks.map(r => ({
+          name: String(pickVal(r, ['Stock / Company Name', 'Stock', 'Name'], '')),
+          qty: numVal(r, ['Qty', 'Quantity', 'Shares'], 0),
+          avgUsd: numVal(r, ['Avg Price', 'Avg USD', 'Buy Price', 'Avg'], 0),
+          currentUsd: numVal(r, ['Current Price', 'Current USD', 'LTP', 'Price'], 0)
+        }));
+      }
+
+      if (Array.isArray(data.mutualFunds)) {
+        state.mutualFunds = data.mutualFunds.map(r => ({
+          name: String(pickVal(r, ['Fund Name', 'Name'], '')),
+          type: String(pickVal(r, ['Type', 'Mode', 'Category'], 'SIP')),
+          units: numVal(r, ['Units', 'Qty'], 0),
+          avgNav: numVal(r, ['Avg NAV', 'Buy NAV', 'Avg Price'], 0),
+          currentNav: numVal(r, ['Current NAV', 'NAV', 'Current Price'], 0)
+        }));
+      }
+
+      if (Array.isArray(data.silver)) {
+        state.silver = data.silver.map(r => ({
+          item: String(pickVal(r, ['Item / Description', 'Item', 'Name'], 'Silver')),
+          qty: numVal(r, ['Qty', 'Quantity', 'Grams'], 0),
+          avgPrice: numVal(r, ['Avg Price', 'Buy Price', 'Avg'], 0),
+          currentPrice: numVal(r, ['Current Price', 'LTP', 'Price'], 0)
+        }));
+      }
+
+      if (Array.isArray(data.gold)) {
+        state.gold = data.gold.map(r => ({
+          item: String(pickVal(r, ['Item / Description', 'Item', 'Name'], 'Gold')),
+          qty: numVal(r, ['Qty', 'Quantity', 'Grams'], 0),
+          avgPrice: numVal(r, ['Avg Price', 'Buy Price', 'Avg'], 0),
+          currentPrice: numVal(r, ['Current Price', 'LTP', 'Price'], 0)
+        }));
+      }
+
+      if (Array.isArray(data.savings)) {
+        state.savings = data.savings.map(r => ({
+          bank: String(pickVal(r, ['Bank / Institution', 'Bank', 'Name'], 'Bank')),
+          type: String(pickVal(r, ['Account Type', 'Type'], 'Savings')),
+          balance: numVal(r, ['Current Balance', 'Balance', 'Amount'], 0),
+          rate: pctVal(r, ['Interest Rate', 'Rate'], 3.0),
+          goal: numVal(r, ['Target Goal', 'Goal'], 0),
+          notes: String(pickVal(r, ['Notes', 'Remarks'], ''))
+        }));
+      }
+
+      if (Array.isArray(data.bonds)) {
+        state.bonds = data.bonds.map(r => ({
+          issuer: String(pickVal(r, ['Bond Name / Issuer', 'Issuer', 'Name'], 'Bond')),
+          isin: String(pickVal(r, ['ISIN', 'Type', 'Series'], '')),
+          units: numVal(r, ['Units', 'Qty'], 0),
+          faceValue: numVal(r, ['Face Value', 'Current Value', 'Value'], 1000),
+          purchasePrice: numVal(r, ['Purchase Price', 'Buy Price', 'Avg Price'], 1000),
+          coupon: pctVal(r, ['Coupon', 'Interest', 'Rate'], 7.5),
+          maturityYear: numVal(r, ['Maturity', 'Year'], 2030)
+        }));
+      }
+
+      if (Array.isArray(data.fds)) {
+        state.fds = data.fds.map(r => ({
+          bank: String(pickVal(r, ['Bank / Institution', 'Bank'], 'Bank')),
+          principal: numVal(r, ['Principal', 'Amount', 'Deposit'], 0),
+          rate: pctVal(r, ['Rate', 'Interest Rate'], 7.0),
+          tenure: numVal(r, ['Tenure', 'Years'], 1),
+          startDate: String(pickVal(r, ['Start Date', 'Start'], '')).slice(0, 10),
+          maturityDate: String(pickVal(r, ['Maturity Date', 'Maturity'], '')).slice(0, 10)
+        }));
+      }
+
+      if (Array.isArray(data.rds)) {
+        state.rds = data.rds.map(r => ({
+          bank: String(pickVal(r, ['Bank / Institution', 'Bank'], 'Bank')),
+          monthly: numVal(r, ['Monthly Deposit', 'Monthly', 'Installment'], 0),
+          rate: pctVal(r, ['Rate', 'Interest Rate'], 6.5),
+          months: numVal(r, ['Tenure', 'Months'], 12),
+          startDate: String(pickVal(r, ['Start Date', 'Start'], '')).slice(0, 10)
+        }));
+      }
+
+      if (Array.isArray(data.epf)) {
+        state.epf = data.epf.map(r => ({
+          fy: String(pickVal(r, ['Financial Year', 'FY'], 'FY')),
+          prevBalance: numVal(r, ['Previous Balance', 'Opening Balance', 'Prev'], 0),
+          employee: numVal(r, ['Employee Contrib', 'Employee'], 0),
+          employer: numVal(r, ['Employer Contrib', 'Employer'], 0),
+          vpf: numVal(r, ['VPF Contrib', 'VPF'], 0),
+          rate: pctVal(r, ['Interest Rate', 'Rate'], 8.25),
+          interest: numVal(r, ['Interest Earned', 'Interest'], 0)
+        }));
+      }
+
+      if (Array.isArray(data.eps)) {
+        state.eps = data.eps.map(r => ({
+          fy: String(pickVal(r, ['Financial Year', 'FY'], 'FY')),
+          monthlyContrib: numVal(r, ['Monthly Pension', 'Monthly Contrib', 'Contrib'], 0),
+          service: numVal(r, ['Eligible Service', 'Service', 'Years'], 0),
+          salary: numVal(r, ['Pensionable Salary', 'Salary'], 0)
+        }));
+      }
+    }
+
+    async function syncFromGoogleSheet(showAlertOnError = false) {
+      const badge = document.getElementById('syncStatus');
+      badge.className = 'sync-status';
+      badge.textContent = 'Syncing…';
+
+      try {
+        const res = await fetch(GOOGLE_SHEET_API_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        applySheetData(data);
+        renderAll();
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        badge.className = 'sync-status ok';
+        badge.textContent = `● ${now}`;
+      } catch (err) {
+        console.error('Google Sheet Sync Error:', err);
+        badge.className = 'sync-status err';
+        badge.textContent = '⚠ Offline';
+        if (showAlertOnError) {
+          alert('Could not fetch data from Google Sheet. Check your internet connection or Apps Script deployment permissions.');
+        }
+      }
+    }
+
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function fmtINR(val, compact = false) {
+      const n = Number(val) || 0;
+      const sign = n < 0 ? '-' : '';
+      const abs = Math.abs(n);
+      if (compact && window.innerWidth <= 820) {
+        if (abs >= 1e7) return `${sign}₹${(abs / 1e7).toFixed(2)} Cr`;
+        if (abs >= 1e5) return `${sign}₹${(abs / 1e5).toFixed(2)} L`;
+      }
+      return sign + '₹' + abs.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtPct(val) {
+      return (Number(val) || 0).toFixed(2) + '%';
+    }
+
+    function computeSummary() {
+      const fx = Number(state.settings.usdInr) || 92.32;
+
+      const inStocksInv = state.stocks.reduce((s, r) => s + r.qty * r.avgPrice, 0);
+      const inStocksCur = state.stocks.reduce((s, r) => s + r.qty * r.currentPrice, 0);
+      const usStocksInv = state.usStocks.reduce((s, r) => s + r.qty * r.avgUsd * fx, 0);
+      const usStocksCur = state.usStocks.reduce((s, r) => s + r.qty * r.currentUsd * fx, 0);
+      const stocksInv = inStocksInv + usStocksInv;
+      const stocksCur = inStocksCur + usStocksCur;
+
+      const mfInv = state.mutualFunds.reduce((s, r) => s + r.units * r.avgNav, 0);
+      const mfCur = state.mutualFunds.reduce((s, r) => s + r.units * r.currentNav, 0);
+
+      const goldInv = state.gold.reduce((s, r) => s + r.qty * r.avgPrice, 0);
+      const goldCur = state.gold.reduce((s, r) => s + r.qty * r.currentPrice, 0);
+
+      const silverInv = state.silver.reduce((s, r) => s + r.qty * r.avgPrice, 0);
+      const silverCur = state.silver.reduce((s, r) => s + r.qty * r.currentPrice, 0);
+
+      const fdInv = state.fds.reduce((s, r) => s + r.principal, 0);
+      const fdCur = state.fds.reduce((s, r) => s + r.principal * Math.pow(1 + r.rate / 100, r.tenure), 0);
+
+      const rdInv = state.rds.reduce((s, r) => s + r.monthly * r.months, 0);
+      const rdCur = state.rds.reduce((s, r) => {
+        const P = r.monthly, n = r.months;
+        return s + (P * n) + (P * n * (n + 1) / 2) * (r.rate / 100) / 12;
+      }, 0);
+
+      let epfInv = 0, epfCur = 0;
+      state.epf.forEach((row, idx) => {
+        if (idx > 0) {
+          const prevRow = state.epf[idx - 1];
+          row.prevBalance = prevRow.prevBalance + prevRow.employee + prevRow.employer + prevRow.vpf + prevRow.interest;
+        }
+        epfInv += row.employee + row.employer + row.vpf;
+        epfCur = row.prevBalance + row.employee + row.employer + row.vpf + row.interest;
+      });
+
+      const bondsInv = state.bonds.reduce((s, r) => s + r.units * r.purchasePrice, 0);
+      const bondsCur = state.bonds.reduce((s, r) => s + r.units * r.faceValue, 0);
+
+      const savCur = state.savings.reduce((s, r) => s + (Number(r.balance) || 0), 0);
+      const savInv = savCur;
+
+      const categories = [
+        { key: 'stocks', label: 'Stocks', inv: stocksInv, cur: stocksCur, cagr: state.settings.cagr.stocks, color: '#2563eb' },
+        { key: 'mutualFunds', label: 'Mutual Funds', inv: mfInv, cur: mfCur, cagr: state.settings.cagr.mutualFunds, color: '#f59e0b' },
+        { key: 'gold', label: 'Gold', inv: goldInv, cur: goldCur, cagr: state.settings.cagr.gold, color: '#eab308' },
+        { key: 'silver', label: 'Silver', inv: silverInv, cur: silverCur, cagr: state.settings.cagr.silver, color: '#ea580c' },
+        { key: 'fds', label: 'Fixed Deposits', inv: fdInv, cur: fdCur, cagr: state.settings.cagr.fds, color: '#06b6d4' },
+        { key: 'rds', label: 'Recurring Dep.', inv: rdInv, cur: rdCur, cagr: state.settings.cagr.rds, color: '#8b5cf6' },
+        { key: 'epf', label: 'EPF', inv: epfInv, cur: epfCur, cagr: state.settings.cagr.epf, color: '#10b981' },
+        { key: 'bonds', label: 'Bonds', inv: bondsInv, cur: bondsCur, cagr: state.settings.cagr.bonds, color: '#6366f1' },
+        { key: 'savings', label: 'Savings', inv: savInv, cur: savCur, cagr: state.settings.cagr.savings, color: '#64748b' }
+      ];
+
+      const totalInv = categories.reduce((s, c) => s + c.inv, 0);
+      const totalCur = categories.reduce((s, c) => s + c.cur, 0);
+      const totalPnL = totalCur - totalInv;
+      const totalRetPct = totalInv > 0 ? (totalPnL / totalInv) * 100 : 0;
+      const netWorth = totalCur + (Number(state.settings.otherAssets) || 0) - (Number(state.settings.liabilities) || 0);
+
+      const lastEps = state.eps[state.eps.length - 1] || { salary: 0, service: 0 };
+      const epsMonthly = (lastEps.salary * lastEps.service) / 70;
+      const epsAnnual = epsMonthly * 12;
+
+      return { categories, totalInv, totalCur, totalPnL, totalRetPct, netWorth, epsMonthly, epsAnnual };
+    }
+
+    function compute40YrSip(horizonYears = 40) {
+      const start = Number(state.settings.sipStartMonthly) || 5000;
+      const step = (Number(state.settings.sipStepUp) || 7) / 100;
+      const cap = Number(state.settings.sipCap) || 70000;
+      const ret = (Number(state.settings.sipReturn) || 7) / 100;
+
+      let monthly = start, cumContrib = 0, mfValue = 0;
+      const rows = [];
+      const totalYears = Math.max(40, horizonYears);
+
+      for (let yr = 1; yr <= totalYears; yr++) {
+        if (yr > 1) monthly = Math.min(monthly * (1 + step), cap);
+        const annual = monthly * 12;
+        cumContrib += annual;
+        mfValue = (mfValue + annual) * (1 + ret);
+        rows.push({ yr, age: state.settings.currentAge + yr - 1, monthly, annual, cumContrib, mfValue });
+      }
+      return rows;
+    }
+
+    function compute38YrProjection(summary) {
+      const startAge = Number(state.settings.currentAge) || 23;
+      const endAge = Number(state.settings.retirementAge) || 60;
+      const startYear = Number(state.settings.financialYear) || 2026;
+      const inf = (Number(state.settings.inflationRate) || 6) / 100;
+      const horizon = Math.max(1, endAge - startAge);
+      const sipRows = compute40YrSip(horizon);
+
+      const catMap = Object.fromEntries(summary.categories.map(c => [c.key, c.cur]));
+      let stocks = catMap.stocks || 0, mf = catMap.mutualFunds || 0;
+      let gold = catMap.gold || 0, silver = catMap.silver || 0;
+      let epf = catMap.epf || 0, fds = catMap.fds || 0;
+      let rds = catMap.rds || 0, bonds = catMap.bonds || 0, savings = catMap.savings || 0;
+
+      const c = state.settings.cagr;
+      const rows = [];
+
+      for (let i = 0; i <= horizon; i++) {
+        const age = startAge + i, year = startYear + i;
+        if (i > 0) {
+          stocks *= (1 + c.stocks / 100);
+          const sipAnnual = state.settings.include40YrSip && sipRows[i - 1] ? sipRows[i - 1].annual : 0;
+          mf = (mf + sipAnnual) * (1 + c.mutualFunds / 100);
+          gold *= (1 + c.gold / 100);
+          silver *= (1 + c.silver / 100);
+          epf *= (1 + c.epf / 100);
+          fds *= (1 + c.fds / 100);
+          rds *= (1 + c.rds / 100);
+          bonds *= (1 + c.bonds / 100);
+          savings *= (1 + c.savings / 100);
+        }
+        const metals = gold + silver;
+        const fixed = fds + rds + bonds + savings;
+        const nominal = stocks + mf + metals + epf + fixed;
+        const real = nominal / Math.pow(1 + inf, i);
+        rows.push({ age, year, stocks, mf, metals, epf, fixed, nominal, real });
+      }
+      return rows;
+    }
+
+    function renderAll() {
+      const summary = computeSummary();
+      const proj = compute38YrProjection(summary);
+      const retirementCorpus = proj[proj.length - 1]?.nominal || 0;
+      const retirementReal = proj[proj.length - 1]?.real || 0;
+      const horizonYears = Math.max(1, state.settings.retirementAge - state.settings.currentAge);
+
+      document.getElementById('headerMeta').textContent =
+        `Age ${state.settings.currentAge}→${state.settings.retirementAge} | FY${state.settings.financialYear} | $${state.settings.usdInr.toFixed(1)}`;
+      document.getElementById('trajTitle').textContent =
+        `${horizonYears}-Yr Trajectory (Age ${state.settings.currentAge}–${state.settings.retirementAge})`;
+      document.getElementById('projTableTitle').textContent =
+        `${horizonYears}-Yr Projection Table (Age ${state.settings.currentAge}–${state.settings.retirementAge})`;
+
+      const pnlClass = summary.totalPnL >= 0 ? 'pos' : 'neg';
+      document.getElementById('dashboardKpis').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Total Net Worth</div>
+          <div class="kpi-value mono">${fmtINR(summary.netWorth)}</div>
+          <div class="kpi-sub">Liquid Assets + EPF</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Invested Capital</div>
+          <div class="kpi-value mono">${fmtINR(summary.totalInv, true)}</div>
+          <div class="kpi-sub">Active ledgers</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Profit / Loss</div>
+          <div class="kpi-value mono ${pnlClass}">${fmtINR(summary.totalPnL, true)}</div>
+          <div class="kpi-sub"><span class="badge ${summary.totalPnL >= 0 ? 'badge-pos' : 'badge-neg'}">${fmtPct(summary.totalRetPct)}</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Corpus @ Age ${state.settings.retirementAge}</div>
+          <div class="kpi-value mono">${fmtINR(retirementCorpus, true)}</div>
+          <div class="kpi-sub">Real: ${fmtINR(retirementReal, true)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Est. Annual EPS</div>
+          <div class="kpi-value mono">${fmtINR(summary.epsAnnual, true)}</div>
+          <div class="kpi-sub">${fmtINR(summary.epsMonthly)}/mo</div>
+        </div>
+      `;
+
+      const tbody = document.getElementById('summaryTableBody');
+      tbody.innerHTML = summary.categories.map(cat => {
+        const pnl = cat.cur - cat.inv;
+        const ret = cat.inv > 0 ? (pnl / cat.inv) * 100 : 0;
+        const alloc = summary.totalCur > 0 ? (cat.cur / summary.totalCur) * 100 : 0;
+        const cls = pnl > 0 ? 'pos' : pnl < 0 ? 'neg' : '';
+        return `
+          <tr>
+            <td><strong>${cat.label}</strong></td>
+            <td class="num mono">${fmtINR(cat.inv)}</td>
+            <td class="num mono">${fmtINR(cat.cur)}</td>
+            <td class="num mono ${cls}">${fmtINR(pnl)}</td>
+            <td class="num mono ${cls}">${fmtPct(ret)}</td>
+            <td class="num mono">${fmtPct(alloc)}</td>
+            <td class="num mono">${fmtPct(cat.cagr)}</td>
+          </tr>
+        `;
+      }).join('') + `
+        <tr class="total-row">
+          <td>Total</td>
+          <td class="num mono">${fmtINR(summary.totalInv)}</td>
+          <td class="num mono">${fmtINR(summary.totalCur)}</td>
+          <td class="num mono ${pnlClass}">${fmtINR(summary.totalPnL)}</td>
+          <td class="num mono ${pnlClass}">${fmtPct(summary.totalRetPct)}</td>
+          <td class="num mono">100.00%</td>
+          <td class="num mono">—</td>
+        </tr>
+      `;
+
+      renderCharts(summary, proj);
+      renderLedger();
+      renderEpfEps();
+      renderProjectionsTab(proj);
+      saveState();
+    }
+
+    function renderCharts(summary, proj) {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const isMobile = window.innerWidth <= 820;
+      const textColor = isDark ? '#cbd5e1' : '#475569';
+      const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)';
+
+      const activeCats = summary.categories.filter(c => c.cur > 0);
+      if (allocationChartInstance) allocationChartInstance.destroy();
+      allocationChartInstance = new Chart(document.getElementById('allocationChart'), {
+        type: 'doughnut',
+        data: {
+          labels: activeCats.map(c => c.label),
+          datasets: [{
+            data: activeCats.map(c => c.cur),
+            backgroundColor: activeCats.map(c => c.color),
+            borderWidth: 2,
+            borderColor: isDark ? '#111827' : '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '60%',
+          plugins: {
+            legend: {
+              position: isMobile ? 'bottom' : 'right',
+              labels: { color: textColor, boxWidth: 11, padding: 10, font: { size: 11 } }
+            },
+            tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmtINR(ctx.raw)}` } }
+          }
+        }
+      });
+
+      if (trajectoryChartInstance) trajectoryChartInstance.destroy();
+      trajectoryChartInstance = new Chart(document.getElementById('trajectoryChart'), {
+        type: 'line',
+        data: {
+          labels: proj.map(p => `${p.age}`),
+          datasets: [
+            {
+              label: 'Nominal (₹)',
+              data: proj.map(p => p.nominal),
+              borderColor: '#2563eb',
+              backgroundColor: 'rgba(37, 99, 235, 0.12)',
+              fill: true,
+              tension: 0.3,
+              pointRadius: 0
+            },
+            {
+              label: 'Real Value (₹)',
+              data: proj.map(p => p.real),
+              borderColor: '#10b981',
+              borderDash: [5, 5],
+              tension: 0.3,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: textColor, font: { size: 11 } } },
+            tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${fmtINR(ctx.raw)}` } }
+          },
+          scales: {
+            x: { ticks: { color: textColor, maxTicksLimit: 8 }, grid: { color: gridColor } },
+            y: {
+              ticks: {
+                color: textColor,
+                callback: v => '₹' + (v >= 1e7 ? (v / 1e7).toFixed(1) + 'Cr' : v >= 1e5 ? (v / 1e5).toFixed(1) + 'L' : v.toLocaleString('en-IN'))
+              },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    function renderLedger() {
+      const el = document.getElementById('ledgerContent');
+      const fx = Number(state.settings.usdInr) || 92.32;
+
+      if (activeLedger === 'stocks') {
+        el.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Indian Stocks</div></div>
+              <button class="btn btn-primary btn-sm" onclick="addRow('stocks')">+ Add Stock</button>
+            </div>
+            <div class="table-wrap"><table><thead><tr>
+              <th>Stock</th><th class="num">Qty</th><th class="num">Avg (₹)</th><th class="num">LTP (₹)</th>
+              <th class="num">Invested</th><th class="num">Current</th><th class="num">P&L</th><th class="num">Ret %</th><th></th>
+            </tr></thead><tbody>
+              ${state.stocks.length === 0 ? `<tr><td colspan="9" style="text-align:center;color:var(--text-muted)">No Indian stocks yet.</td></tr>` :
+              state.stocks.map((r, i) => {
+                const inv = r.qty * r.avgPrice, cur = r.qty * r.currentPrice, pnl = cur - inv, ret = inv > 0 ? (pnl / inv) * 100 : 0;
+                return `<tr>
+                  <td><input class="cell-input" value="${escHtml(r.name)}" onchange="updateField('stocks',${i},'name',this.value)"></td>
+                  <td><input class="cell-input num" type="number" step="any" value="${r.qty}" onchange="updateField('stocks',${i},'qty',+this.value)"></td>
+                  <td><input class="cell-input num" type="number" step="any" value="${r.avgPrice}" onchange="updateField('stocks',${i},'avgPrice',+this.value)"></td>
+                  <td><input class="cell-input num" type="number" step="any" value="${r.currentPrice}" onchange="updateField('stocks',${i},'currentPrice',+this.value)"></td>
+                  <td class="num mono">${fmtINR(inv)}</td>
+                  <td class="num mono">${fmtINR(cur)}</td>
+                  <td class="num mono ${pnl>=0?'pos':'neg'}">${fmtINR(pnl)}</td>
+                  <td class="num mono ${pnl>=0?'pos':'neg'}">${fmtPct(ret)}</td>
+                  <td><button class="btn btn-danger btn-sm" onclick="deleteRow('stocks',${i})">✕</button></td>
+                </tr>`;
+              }).join('')}
+            </tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">US Stocks (₹${fx.toFixed(2)}/$)</div></div>
+              <button class="btn btn-primary btn-sm" onclick="addRow('usStocks')">+ Add US Stock</button>
+            </div>
+            <div class="table-wrap"><table><thead><tr>
+              <th>Stock</th><th class="num">Qty</th><th class="num">Avg ($)</th><th class="num">LTP ($)</th>
+              <th class="num">Invested (₹)</th><th class="num">Current (₹)</th><th class="num">P&L (₹)</th><th></th>
+            </tr></thead><tbody>
+              ${state.usStocks.length === 0 ? `<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">No US stocks yet.</td></tr>` :
+              state.usStocks.map((r, i) => {
+                const inv = r.qty * r.avgUsd * fx, cur = r.qty * r.currentUsd * fx, pnl = cur - inv;
+                return `<tr>
+                  <td><input class="cell-input" value="${escHtml(r.name)}" onchange="updateField('usStocks',${i},'name',this.value)"></td>
+                  <td><input class="cell-input num" type="number" step="any" value="${r.qty}" onchange="updateField('usStocks',${i},'qty',+this.value)"></td>
+                  <td><input class="cell-input num" type="number" step="any" value="${r.avgUsd}" onchange="updateField('usStocks',${i},'avgUsd',+this.value)"></td>
+                  <td><input class="cell-input num" type="number" step="any" value="${r.currentUsd}" onchange="updateField('usStocks',${i},'currentUsd',+this.value)"></td>
+                  <td class="num mono">${fmtINR(inv)}</td>
+                  <td class="num mono">${fmtINR(cur)}</td>
+                  <td class="num mono ${pnl>=0?'pos':'neg'}">${fmtINR(pnl)}</td>
+                  <td><button class="btn btn-danger btn-sm" onclick="deleteRow('usStocks',${i})">✕</button></td>
+                </tr>`;
+              }).join('')}
+            </tbody></table></div>
+          </div>`;
+      } else if (activeLedger === 'mutualFunds') {
+        el.innerHTML = `<div class="card">
+          <div class="card-header"><div class="card-title">Mutual Funds</div><button class="btn btn-primary btn-sm" onclick="addRow('mutualFunds')">+ Add Fund</button></div>
+          <div class="table-wrap"><table><thead><tr>
+            <th>Fund</th><th>Type</th><th class="num">Units</th><th class="num">Avg NAV</th><th class="num">Cur NAV</th>
+            <th class="num">Invested</th><th class="num">Current</th><th class="num">P&L</th><th></th>
+          </tr></thead><tbody>
+            ${state.mutualFunds.length === 0 ? `<tr><td colspan="9" style="text-align:center;color:var(--text-muted)">No Mutual Funds yet.</td></tr>` :
+            state.mutualFunds.map((r, i) => {
+              const inv = r.units * r.avgNav, cur = r.units * r.currentNav, pnl = cur - inv;
+              return `<tr>
+                <td><input class="cell-input" value="${escHtml(r.name)}" onchange="updateField('mutualFunds',${i},'name',this.value)"></td>
+                <td><input class="cell-input" value="${escHtml(r.type)}" onchange="updateField('mutualFunds',${i},'type',this.value)"></td>
+                <td><input class="cell-input num" type="number" step="any" value="${r.units}" onchange="updateField('mutualFunds',${i},'units',+this.value)"></td>
+                <td><input class="cell-input num" type="number" step="any" value="${r.avgNav}" onchange="updateField('mutualFunds',${i},'avgNav',+this.value)"></td>
+                <td><input class="cell-input num" type="number" step="any" value="${r.currentNav}" onchange="updateField('mutualFunds',${i},'currentNav',+this.value)"></td>
+                <td class="num mono">${fmtINR(inv)}</td><td class="num mono">${fmtINR(cur)}</td>
+                <td class="num mono ${pnl>=0?'pos':'neg'}">${fmtINR(pnl)}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="deleteRow('mutualFunds',${i})">✕</button></td>
+              </tr>`;
+            }).join('')}
+          </tbody></table></div></div>`;
+      } else if (activeLedger === 'silver' || activeLedger === 'gold') {
+        const title = activeLedger === 'silver' ? 'Silver Holdings' : 'Gold Holdings';
+        el.innerHTML = `<div class="card">
+          <div class="card-header"><div class="card-title">${title}</div><button class="btn btn-primary btn-sm" onclick="addRow('${activeLedger}')">+ Add</button></div>
+          <div class="table-wrap"><table><thead><tr>
+            <th>Item</th><th class="num">Qty (g)</th><th class="num">Avg/g (₹)</th><th class="num">Cur/g (₹)</th>
+            <th class="num">Invested</th><th class="num">Current</th><th class="num">Gain</th><th></th>
+          </tr></thead><tbody>
+            ${state[activeLedger].length === 0 ? `<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">No holdings yet.</td></tr>` :
+            state[activeLedger].map((r, i) => {
+              const inv = r.qty * r.avgPrice, cur = r.qty * r.currentPrice, pnl = cur - inv;
+              return `<tr>
+                <td><input class="cell-input" value="${escHtml(r.item)}" onchange="updateField('${activeLedger}',${i},'item',this.value)"></td>
+                <td><input class="cell-input num" type="number" step="any" value="${r.qty}" onchange="updateField('${activeLedger}',${i},'qty',+this.value)"></td>
+                <td><input class="cell-input num" type="number" step="any" value="${r.avgPrice}" onchange="updateField('${activeLedger}',${i},'avgPrice',+this.value)"></td>
+                <td><input class="cell-input num" type="number" step="any" value="${r.currentPrice}" onchange="updateField('${activeLedger}',${i},'currentPrice',+this.value)"></td>
+                <td class="num mono">${fmtINR(inv)}</td><td class="num mono">${fmtINR(cur)}</td>
+                <td class="num mono ${pnl>=0?'pos':'neg'}">${fmtINR(pnl)}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="deleteRow('${activeLedger}',${i})">✕</button></td>
+              </tr>`;
+            }).join('')}
+          </tbody></table></div></div>`;
+      } else if (activeLedger === 'savings') {
+        el.innerHTML = `<div class="card">
+          <div class="card-header"><div class="card-title">Savings & Cash</div><button class="btn btn-primary btn-sm" onclick="addRow('savings')">+ Add</button></div>
+          <div class="table-wrap"><table><thead><tr>
+            <th>Bank</th><th>Type</th><th class="num">Balance (₹)</th><th class="num">Rate %</th>
+            <th class="num">Annual Int.</th><th class="num">Goal (₹)</th><th></th>
+          </tr></thead><tbody>
+            ${state.savings.length === 0 ? `<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">No accounts yet.</td></tr>` :
+            state.savings.map((r, i) => `<tr>
+              <td><input class="cell-input" value="${escHtml(r.bank)}" onchange="updateField('savings',${i},'bank',this.value)"></td>
+              <td><input class="cell-input" value="${escHtml(r.type)}" onchange="updateField('savings',${i},'type',this.value)"></td>
+              <td><input class="cell-input num" type="number" step="any" value="${r.balance}" onchange="updateField('savings',${i},'balance',+this.value)"></td>
+              <td><input class="cell-input num" type="number" step="any" value="${r.rate}" onchange="updateField('savings',${i},'rate',+this.value)"></td>
+              <td class="num mono">${fmtINR(r.balance * (r.rate / 100))}</td>
+              <td><input class="cell-input num" type="number" step="any" value="${r.goal}" onchange="updateField('savings',${i},'goal',+this.value)"></td>
+              <td><button class="btn btn-danger btn-sm" onclick="deleteRow('savings',${i})">✕</button></td>
+            </tr>`).join('')}
+          </tbody></table></div></div>`;
+      } else if (activeLedger === 'bonds') {
+        el.innerHTML = `<div class="card">
+          <div class="card-header"><div class="card-title">Bonds</div><button class="btn btn-primary btn-sm" onclick="addRow('bonds')">+ Add</button></div>
+          <div class="table-wrap"><table><thead><tr>
+            <th>Issuer</th><th>ISIN</th><th class="num">Units</th><th class="num">Face Val</th><th class="num">Buy Price</th>
+            <th class="num">Coupon %</th><th class="num">Mat. Yr</th><th class="num">Invested</th><th class="num">Current</th><th></th>
+          </tr></thead><tbody>
+            ${state.bonds.length === 0 ? `<tr><td colspan="10" style="text-align:center;color:var(--text-muted)">No bonds yet.</td></tr>` :
+            state.bonds.map((r, i) => `<tr>
+              <td><input class="cell-input" value="${escHtml(r.issuer)}" onchange="updateField('bonds',${i},'issuer',this.value)"></td>
+              <td><input class="cell-input" value="${escHtml(r.isin)}" onchange="updateField('bonds',${i},'isin',this.value)"></td>
+              <td><input class="cell-input num" type="number" value="${r.units}" onchange="updateField('bonds',${i},'units',+this.value)"></td>
+              <td><input class="cell-input num" type="number" value="${r.faceValue}" onchange="updateField('bonds',${i},'faceValue',+this.value)"></td>
+              <td><input class="cell-input num" type="number" value="${r.purchasePrice}" onchange="updateField('bonds',${i},'purchasePrice',+this.value)"></td>
+              <td><input class="cell-input num" type="number" step="0.1" value="${r.coupon}" onchange="updateField('bonds',${i},'coupon',+this.value)"></td>
+              <td><input class="cell-input num" type="number" value="${r.maturityYear}" onchange="updateField('bonds',${i},'maturityYear',+this.value)"></td>
+              <td class="num mono">${fmtINR(r.units * r.purchasePrice)}</td>
+              <td class="num mono">${fmtINR(r.units * r.faceValue)}</td>
+              <td><button class="btn btn-danger btn-sm" onclick="deleteRow('bonds',${i})">✕</button></td>
+            </tr>`).join('')}
+          </tbody></table></div></div>`;
+      } else if (activeLedger === 'fds') {
+        el.innerHTML = `<div class="card">
+          <div class="card-header"><div class="card-title">Fixed Deposits</div><button class="btn btn-primary btn-sm" onclick="addRow('fds')">+ Add FD</button></div>
+          <div class="table-wrap"><table><thead><tr>
+            <th>Bank</th><th class="num">Principal</th><th class="num">Rate %</th><th class="num">Yrs</th>
+            <th>Start</th><th>Maturity</th><th class="num">Interest</th><th class="num">Mat. Value</th><th></th>
+          </tr></thead><tbody>
+            ${state.fds.length === 0 ? `<tr><td colspan="9" style="text-align:center;color:var(--text-muted)">No FDs yet.</td></tr>` :
+            state.fds.map((r, i) => {
+              const mat = r.principal * Math.pow(1 + r.rate / 100, r.tenure);
+              return `<tr>
+                <td><input class="cell-input" value="${escHtml(r.bank)}" onchange="updateField('fds',${i},'bank',this.value)"></td>
+                <td><input class="cell-input num" type="number" value="${r.principal}" onchange="updateField('fds',${i},'principal',+this.value)"></td>
+                <td><input class="cell-input num" type="number" step="0.1" value="${r.rate}" onchange="updateField('fds',${i},'rate',+this.value)"></td>
+                <td><input class="cell-input num" type="number" step="0.5" value="${r.tenure}" onchange="updateField('fds',${i},'tenure',+this.value)"></td>
+                <td><input class="cell-input" type="date" value="${escHtml(r.startDate)}" onchange="updateField('fds',${i},'startDate',this.value)"></td>
+                <td><input class="cell-input" type="date" value="${escHtml(r.maturityDate)}" onchange="updateField('fds',${i},'maturityDate',this.value)"></td>
+                <td class="num mono pos">${fmtINR(mat - r.principal)}</td>
+                <td class="num mono">${fmtINR(mat)}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="deleteRow('fds',${i})">✕</button></td>
+              </tr>`;
+            }).join('')}
+          </tbody></table></div></div>`;
+      } else if (activeLedger === 'rds') {
+        el.innerHTML = `<div class="card">
+          <div class="card-header"><div class="card-title">Recurring Deposits</div><button class="btn btn-primary btn-sm" onclick="addRow('rds')">+ Add RD</button></div>
+          <div class="table-wrap"><table><thead><tr>
+            <th>Bank</th><th class="num">Monthly</th><th class="num">Rate %</th><th class="num">Months</th>
+            <th>Start</th><th class="num">Deposited</th><th class="num">Interest</th><th class="num">Mat. Value</th><th></th>
+          </tr></thead><tbody>
+            ${state.rds.length === 0 ? `<tr><td colspan="9" style="text-align:center;color:var(--text-muted)">No RDs yet.</td></tr>` :
+            state.rds.map((r, i) => {
+              const dep = r.monthly * r.months;
+              const intr = (r.monthly * r.months * (r.months + 1) / 2) * (r.rate / 100) / 12;
+              return `<tr>
+                <td><input class="cell-input" value="${escHtml(r.bank)}" onchange="updateField('rds',${i},'bank',this.value)"></td>
+                <td><input class="cell-input num" type="number" value="${r.monthly}" onchange="updateField('rds',${i},'monthly',+this.value)"></td>
+                <td><input class="cell-input num" type="number" step="0.1" value="${r.rate}" onchange="updateField('rds',${i},'rate',+this.value)"></td>
+                <td><input class="cell-input num" type="number" value="${r.months}" onchange="updateField('rds',${i},'months',+this.value)"></td>
+                <td><input class="cell-input" type="date" value="${escHtml(r.startDate)}" onchange="updateField('rds',${i},'startDate',this.value)"></td>
+                <td class="num mono">${fmtINR(dep)}</td>
+                <td class="num mono pos">${fmtINR(intr)}</td>
+                <td class="num mono">${fmtINR(dep + intr)}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="deleteRow('rds',${i})">✕</button></td>
+              </tr>`;
+            }).join('')}
+          </tbody></table></div></div>`;
+      }
+    }
+
+    function renderEpfEps() {
+      document.getElementById('epfTableBody').innerHTML = state.epf.map((r, i) => {
+        const cur = r.prevBalance + r.employee + r.employer + r.vpf + r.interest;
+        return `<tr>
+          <td><input class="cell-input" value="${escHtml(r.fy)}" onchange="updateField('epf',${i},'fy',this.value)"></td>
+          <td class="num mono">${i === 0 ? `<input class="cell-input num" type="number" value="${r.prevBalance}" onchange="updateField('epf',${i},'prevBalance',+this.value)">` : fmtINR(r.prevBalance)}</td>
+          <td><input class="cell-input num" type="number" value="${r.employee}" onchange="updateField('epf',${i},'employee',+this.value)"></td>
+          <td><input class="cell-input num" type="number" value="${r.employer}" onchange="updateField('epf',${i},'employer',+this.value)"></td>
+          <td><input class="cell-input num" type="number" value="${r.vpf}" onchange="updateField('epf',${i},'vpf',+this.value)"></td>
+          <td><input class="cell-input num" type="number" step="0.05" value="${r.rate}" onchange="updateField('epf',${i},'rate',+this.value)"></td>
+          <td><input class="cell-input num" type="number" value="${r.interest}" onchange="updateField('epf',${i},'interest',+this.value)"></td>
+          <td class="num mono"><strong>${fmtINR(cur)}</strong></td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteRow('epf',${i})">✕</button></td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('epsTableBody').innerHTML = state.eps.map((r, i) => {
+        const monthly = (r.salary * r.service) / 70;
+        const annual = monthly * 12;
+        return `<tr>
+          <td><input class="cell-input" value="${escHtml(r.fy)}" onchange="updateField('eps',${i},'fy',this.value)"></td>
+          <td><input class="cell-input num" type="number" value="${r.monthlyContrib}" onchange="updateField('eps',${i},'monthlyContrib',+this.value)"></td>
+          <td><input class="cell-input num" type="number" step="0.05" value="${r.service}" onchange="updateField('eps',${i},'service',+this.value)"></td>
+          <td><input class="cell-input num" type="number" value="${r.salary}" onchange="updateField('eps',${i},'salary',+this.value)"></td>
+          <td class="num mono pos">${fmtINR(monthly)}</td>
+          <td class="num mono pos"><strong>${fmtINR(annual)}</strong></td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteRow('eps',${i})">✕</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderProjectionsTab(proj) {
+      const s = state.settings;
+      const toggleEl = document.getElementById('toggle40YrSip');
+      toggleEl.checked = !!s.include40YrSip;
+      toggleEl.onchange = () => { state.settings.include40YrSip = toggleEl.checked; renderAll(); };
+
+      document.getElementById('macroSettingsGrid').innerHTML = [
+        { k: 'currentAge', label: 'Current Age', min: 18, max: 55, step: 1, suffix: ' yrs' },
+        { k: 'retirementAge', label: 'Retirement Age', min: 45, max: 75, step: 1, suffix: ' yrs' },
+        { k: 'inflationRate', label: 'Expected Inflation', min: 2, max: 12, step: 0.5, suffix: '%' },
+        { k: 'usdInr', label: 'USD / INR Rate', min: 70, max: 120, step: 0.1, suffix: '' }
+      ].map(item => `
+        <div class="field-group">
+          <div class="field-label"><span>${item.label}</span><span class="val">${s[item.k]}${item.suffix}</span></div>
+          <input type="range" min="${item.min}" max="${item.max}" step="${item.step}" value="${s[item.k]}"
+            oninput="state.settings.${item.k}=+this.value; if(state.settings.retirementAge <= state.settings.currentAge) state.settings.retirementAge = state.settings.currentAge + 1; renderAll()">
+        </div>
+      `).join('');
+
+      const sipRows = compute40YrSip();
+      const lastSip = sipRows[39];
+      document.getElementById('sipSimulatorInputs').innerHTML = [
+        { k: 'sipStartMonthly', label: 'Starting Monthly SIP', min: 1000, max: 50000, step: 500, fmt: v => fmtINR(v) },
+        { k: 'sipStepUp', label: 'Annual Step-Up %', min: 0, max: 20, step: 0.5, fmt: v => v + '%' },
+        { k: 'sipCap', label: 'Monthly SIP Cap', min: 10000, max: 200000, step: 5000, fmt: v => fmtINR(v) },
+        { k: 'sipReturn', label: 'Expected MF Return', min: 4, max: 18, step: 0.5, fmt: v => v + '%' }
+      ].map(item => `
+        <div class="field-group">
+          <div class="field-label"><span>${item.label}</span><span class="val">${item.fmt(s[item.k])}</span></div>
+          <input type="range" min="${item.min}" max="${item.max}" step="${item.step}" value="${s[item.k]}"
+            oninput="state.settings.${item.k}=+this.value; renderAll()">
+        </div>
+      `).join('');
+
+      document.getElementById('sipSimulatorKpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Yr 40 MF Value</div><div class="kpi-value mono pos">${fmtINR(lastSip.mfValue, true)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Yr 40 Monthly SIP</div><div class="kpi-value mono">${fmtINR(lastSip.monthly)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Invested</div><div class="kpi-value mono">${fmtINR(lastSip.cumContrib, true)}</div></div>
+      `;
+
+      const cagrLabels = {
+        stocks: 'Stocks', mutualFunds: 'Mutual Funds', gold: 'Gold', silver: 'Silver',
+        fds: 'Fixed Deposits', rds: 'Recurring Dep.', epf: 'EPF', bonds: 'Bonds', savings: 'Savings'
+      };
+      document.getElementById('cagrSettingsGrid').innerHTML = Object.keys(cagrLabels).map(k => `
+        <div class="field-group">
+          <div class="field-label"><span>${cagrLabels[k]}</span><span class="val">${s.cagr[k]}%</span></div>
+          <input type="range" min="1" max="20" step="0.25" value="${s.cagr[k]}"
+            oninput="state.settings.cagr.${k}=+this.value; renderAll()">
+        </div>
+      `).join('');
+
+      document.getElementById('projectionTableBody').innerHTML = proj.map(p => `
+        <tr>
+          <td><strong>${p.age}</strong></td>
+          <td>${p.year}</td>
+          <td class="num mono">${fmtINR(p.stocks, true)}</td>
+          <td class="num mono">${fmtINR(p.mf, true)}</td>
+          <td class="num mono">${fmtINR(p.metals, true)}</td>
+          <td class="num mono">${fmtINR(p.epf, true)}</td>
+          <td class="num mono">${fmtINR(p.fixed, true)}</td>
+          <td class="num mono"><strong>${fmtINR(p.nominal, true)}</strong></td>
+          <td class="num mono pos">${fmtINR(p.real, true)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function updateField(arrKey, idx, field, val) {
+      state[arrKey][idx][field] = val;
+      renderAll();
+    }
+
+    function deleteRow(arrKey, idx) {
+      state[arrKey].splice(idx, 1);
+      renderAll();
+    }
+
+    function addRow(arrKey) {
+      const templates = {
+        stocks: { name: 'New Stock', qty: 1, avgPrice: 100, currentPrice: 100 },
+        usStocks: { name: 'New US Stock', qty: 1, avgUsd: 10, currentUsd: 10 },
+        mutualFunds: { name: 'New Mutual Fund', type: 'SIP', units: 10, avgNav: 100, currentNav: 100 },
+        silver: { item: 'Silver Bar', qty: 10, avgPrice: 150, currentPrice: 150 },
+        gold: { item: '24K Gold Coin', qty: 10, avgPrice: 7500, currentPrice: 7500 },
+        savings: { bank: 'New Bank', type: 'Savings', balance: 0, rate: 3.5, goal: 0, notes: '' },
+        bonds: { issuer: 'RBI Floating Rate', isin: 'SGB/Bond', units: 1, faceValue: 1000, purchasePrice: 1000, coupon: 7.5, maturityYear: 2030 },
+        fds: { bank: 'HDFC Bank', principal: 50000, rate: 7.0, tenure: 3, startDate: '2026-01-01', maturityDate: '2029-01-01' },
+        rds: { bank: 'ICICI Bank', monthly: 5000, rate: 6.5, months: 24, startDate: '2026-01-01' },
+        epf: { fy: 'FY27-28', prevBalance: 0, employee: 15000, employer: 15000, vpf: 0, rate: 8.25, interest: 0 },
+        eps: { fy: 'FY27-28', monthlyContrib: 1766, service: 1.0, salary: 21200 }
+      };
+      state[arrKey].push(templates[arrKey]);
+      renderAll();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `networth-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function exportCSV() {
+      const summary = computeSummary();
+      const lines = ['Category,Invested Capital,Current Value,Profit/Loss,CAGR %'];
+      summary.categories.forEach(c => {
+        lines.push(`"${c.label}",${c.inv.toFixed(2)},${c.cur.toFixed(2)},${(c.cur-c.inv).toFixed(2)},${c.cagr}`);
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `networth-summary-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    function resetData() {
+      if (confirm('Re-sync from Google Sheet and overwrite local edits?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        syncFromGoogleSheet(true);
+      }
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeToggle').textContent = isDark ? '🌙' : '☀️';
+      renderAll();
+    });
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.querySelectorAll('.subtab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeLedger = btn.dataset.ledger;
+        renderLedger();
+      });
+    });
+
+    renderAll();
+    syncFromGoogleSheet(false);
+  </script>
+</body>
+</html>
