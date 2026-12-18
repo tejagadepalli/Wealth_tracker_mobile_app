@@ -5,13 +5,30 @@ const entranceAnimations=new Set();
 function cancelEntrances(){for(const a of entranceAnimations)a.cancel();entranceAnimations.clear()}
 try{let saved=localStorage.getItem('wealthdash_motion');if(['full','system','reduced'].includes(saved))motionMode=saved}catch(e){}
 function motionEnabled(){return motionMode!=='reduced'&&!motionQuery.matches}
+// Animate only explicit page navigation, leaving data re-renders untouched.
+const PageMotion=(()=>{
+ let active=null;
+ function cancel(){if(active){active.cancel();active=null}}
+ function enter(){
+  cancel();
+  const el=document.querySelector('#main .page-in');
+  if(!el||!motionEnabled()||typeof el.animate!=='function')return;
+  const a=el.animate([
+   {opacity:.12,transform:'translateY(16px) scale(.995)'},
+   {opacity:1,transform:'translateY(0) scale(1)'}
+  ],{duration:WealthMotion.config.duration.page,easing:WealthMotion.config.cssEasing.page});
+  active=a;
+  a.finished.catch(()=>{}).finally(()=>{if(active===a)active=null});
+ }
+ return {enter,cancel};
+})();
 function applyMotionMode(mode){
  motionMode=mode;
  WealthMotion.setReduced(!motionEnabled());
  try{localStorage.setItem('wealthdash_motion',mode)}catch(e){}
  document.documentElement.classList.toggle('motion-off',!motionEnabled());
  document.documentElement.classList.toggle('motion-system',motionMode==='system');
- if(!motionEnabled()){clearIndicators();cancelEntrances();cancelAnimationFrame(chartFrame);cancelAnimationFrame(countFrame);motionEpoch++;
+ if(!motionEnabled()){PageMotion.cancel();clearIndicators();cancelEntrances();cancelAnimationFrame(chartFrame);cancelAnimationFrame(countFrame);motionEpoch++;
   if(typeof ThemeReveal!=='undefined')ThemeReveal.cancel();
   viewportObserver?.disconnect();document.querySelectorAll('.await-viewport,.viewport-enter').forEach(el=>el.classList.remove('await-viewport','viewport-enter'));
   for(const e of chartSprings.values())e.motion.stop();chartSprings.clear();
