@@ -2,15 +2,22 @@
 const SheetSync=(()=>{
  const prefs='wealthdash_pages_sheets_v1',prefix='WealthDash_',marker='WealthDash bridge v1';
  const textFields=new Set(['name','type','item','bank','startDate','maturityDate','issuer','isin','notes','fy']);
- let sheetId='',revision=null,auto=false,token='',expires=0,client=null,busy=false,skip=false,queue=Promise.resolve(),message='';
- try{let p=JSON.parse(localStorage.getItem(prefs)||'{}');sheetId=p.sheetId||'';revision=p.revision||null;auto=!!p.auto&&!!revision}catch(e){}
- function savePrefs(){try{localStorage.setItem(prefs,JSON.stringify({sheetId,revision,auto}))}catch(e){}}
+ let sheetId='',source='',sourceAuto=true,sourceBaseline=null,sourceStatus='',checking=false,revision=null,auto=false,token='',expires=0,client=null,busy=false,skip=false,queue=Promise.resolve(),message='';
+ try{let p=JSON.parse(localStorage.getItem(prefs)||'{}');sheetId=p.sheetId||'';source=p.source||'';sourceAuto=p.sourceAuto!==false;sourceBaseline=p.sourceBaseline||null;revision=p.revision||null;auto=!!p.auto&&!!revision}catch(e){}
+ function savePrefs(){try{localStorage.setItem(prefs,JSON.stringify({sheetId,source,sourceAuto,sourceBaseline,revision,auto}))}catch(e){}}
  function connected(){return !!token&&Date.now()<expires}
  function refreshUI(){
   const box=document.getElementById('sheetBridge');if(!box)return;
+  document.body.classList.toggle('source-ready',!!source);
   if(!box.querySelector('#pagesConnect')){
-   box.insertAdjacentHTML('afterbegin','<div class="inline-actions" style="margin-bottom:12px"><button class="secondary" id="pagesConnect">Connect Google</button><button class="secondary" id="pagesSheetId">Set spreadsheet ID</button></div>');
+   box.insertAdjacentHTML('afterbegin','<div class="inline-actions" style="margin-bottom:12px"><button class="secondary" id="pagesSource">Set original sheet URL</button><button class="secondary" id="pagesConnect">Connect Google</button><button class="secondary" id="pagesSheetId">Set spreadsheet ID</button></div>');
   }
+  if(!box.querySelector('#sourceControls')){
+   box.querySelector('#pagesConnect').parentElement.insertAdjacentHTML('afterend','<div id="sourceControls"><label class="liquid-switch"><input type="checkbox" id="sourceAuto"> Refresh original sheet automatically</label><p class="sub" id="sourceStatus" role="status"></p></div>');
+  }
+  const sc=box.querySelector('#sourceControls');sc.hidden=!source;
+  sc.querySelector('#sourceAuto').checked=sourceAuto;
+  sc.querySelector('#sourceStatus').textContent=sourceStatus||'Checks on opening and every 5 minutes while this page is visible.';
   box.querySelector('#pagesConnect').textContent=connected()?'Google connected':'Connect Google';
   box.querySelector('#pagesConnect').disabled=!GOOGLE_CLIENT_ID||connected();
   box.querySelector('[data-bridge-controls]').hidden=!(GOOGLE_CLIENT_ID&&connected()&&sheetId);
@@ -116,12 +123,53 @@ const SheetSync=(()=>{
    if(!/^[A-Za-z0-9_-]{20,}$/.test(id)){notify('Enter a valid spreadsheet ID.');return}
    if(id!==sheetId){sheetId=id;revision=null;auto=false}message='';savePrefs();closeModal();refreshUI()};
  }
+ function setSource(){
+  modal('Original sheet URL','<label class="form-field">Apps Script web app URL<input id="pagesSourceInput" type="url" value="'+esc(source)+'" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label><p class="sub">Use the read-only /exec URL from your original sheet integration. It stays in this browser.</p>','<button class="secondary" data-action="close">Cancel</button><button class="primary" id="savePagesSource">Save URL</button>');
+  document.getElementById('savePagesSource').onclick=()=>{let url=document.getElementById('pagesSourceInput').value.trim();
+   if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)){notify('Enter a valid Apps Script /exec URL.');return}
+   if(source!==url){source=url;sourceBaseline=null;sourceAuto=true;sourceStatus='Preview and apply once to start automatic refresh.'}auto=false;savePrefs();closeModal();refreshUI();notify('URL saved. Preview the original sheet refresh.')};
+ }
  function install(){
   document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;
-   if(b.id==='pagesConnect')connect();else if(b.id==='pagesSheetId')setId();
+   if(b.id==='pagesConnect')connect();else if(b.id==='pagesSheetId')setId();else if(b.id==='pagesSource')setSource();
    else if(b.dataset.bridgeAction==='load')load();else if(b.dataset.bridgeAction==='save')save()});
-  document.addEventListener('change',e=>{if(e.target.id==='sheetAuto'){auto=e.target.checked&&!!revision&&connected();savePrefs();refreshUI()}});
+  document.addEventListener('change',e=>{
+   if(e.target.id==='sourceAuto'){sourceAuto=e.target.checked;sourceStatus='';savePrefs();refreshUI()}
+   if(e.target.id==='sheetAuto'){auto=e.target.checked&&!!revision&&connected();savePrefs();refreshUI()}});
   refreshUI();
+  setTimeout(checkSource,1000);
+  setInterval(()=>{if(!document.hidden)checkSource()},300000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSource()});
  }
- return {install,refreshUI,onChange,pause,flush:()=>queue};
+ async function sourceApplied(){
+  if(!source)return;
+  const url=source,baseline=await hash(state);
+  if(source!==url)return;
+  sourceBaseline=baseline;sourceStatus='Original sheet loaded. Automatic refresh '+(sourceAuto?'enabled.':'paused.');savePrefs();refreshUI();
+ }
+ async function checkSource(){
+  if(!source||!sourceAuto||checking||document.hidden||dialog.open)return;
+  const url=source;checking=true;
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
+  try{
+   const localHash=await hash(state);
+   if(sourceBaseline&&localHash!==sourceBaseline){sourceStatus='Local edits detected. Use Preview original sheet refresh to review changes.';return}
+   const response=await fetch(url,{cache:'no-store',signal:controller.signal});
+   if(!response.ok)throw Error('Fetch failed');
+   const incoming=parseSheet(await response.json()),remoteHash=await hash(incoming);
+   if(source!==url||!sourceAuto||dialog.open||await hash(state)!==localHash)return;
+   if(!sourceBaseline){
+    if(remoteHash===localHash){sourceBaseline=localHash;sourceStatus='Original sheet linked. Automatic refresh enabled.';savePrefs()}
+    else sourceStatus='Preview and apply the original sheet once to enable automatic refresh.';
+    return;
+   }
+   if(remoteHash!==localHash){
+    pause();remember();state=incoming;syncTime=new Date().toLocaleString();
+    sourceBaseline=remoteHash;savePrefs();commit('Original sheet refreshed automatically.');
+   }
+   sourceStatus='Original sheet checked successfully.';
+  }catch(e){sourceStatus='Could not refresh the original sheet. Local data was kept.'}
+  finally{clearTimeout(timeout);checking=false;refreshUI()}
+ }
+ return {install,refreshUI,onChange,pause,sourceApplied,sourceUrl:()=>source,flush:()=>queue};
 })();
