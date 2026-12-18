@@ -84,3 +84,22 @@ footer{color:var(--muted);font-size:9px;letter-spacing:1.6px}
 .keypad button:after{content:"";position:absolute;inset:0;border-radius:50%;border-bottom:1px solid #a8a1ff66;pointer-events:none}
 .keypad button:hover{filter:brightness(1.12)}
 @media(prefers-reduced-motion:reduce){.light-orbit,.lock-orbit,.brand-mark:before,.brand-mark svg path,.brand-name{animation:none!important}}
+.verified .indicators i{transform:translateX(var(--merge-x,0px)) scale(1.35);transition:transform .5s cubic-bezier(.2,.75,.2,1),background .3s,box-shadow .3s;background:#a5ffe0;box-shadow:0 0 23px #68f7c8}
+.verified .keypad{transition:opacity .5s,transform .5s,filter .5s}
+.success-portal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0c162a55;backdrop-filter:blur(38px);-webkit-backdrop-filter:blur(38px);pointer-events:none}
+.success-bubble{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:min(78vw,340px);aspect-ratio:1;border-radius:50%;border:1px solid #a5ffe090;background:linear-gradient(145deg,#d0fff13b,#3bbf9e20 45%,#0c554e50);box-shadow:inset 0 2px 3px #d8fff17a,inset 0 -12px 28px #55e7bc24,0 0 70px #4be8b64d;animation:bubble-grow .65s cubic-bezier(.2,.85,.25,1.15) both;transition:box-shadow .7s}
+.success-bubble:before{content:"";position:absolute;inset:5% 15% 52%;border-radius:50%;background:linear-gradient(#d5fff126,transparent);pointer-events:none}
+@keyframes bubble-grow{from{transform:scale(.18);opacity:.3}to{transform:scale(1);opacity:1}}
+.success-check{width:38%;overflow:visible;transition:width .8s cubic-bezier(.2,.8,.2,1);fill:none;stroke:#a2ffda;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px #6bf4bb88)}
+.success-check circle,.success-check path{stroke-dasharray:1;stroke-dashoffset:1}
+.draw-check .success-check circle{animation:draw-stroke .8s ease-in-out both}
+.draw-check .success-check path{animation:draw-stroke .45s .72s ease-out both}
+@keyframes draw-stroke{to{stroke-dashoffset:0}}
+.welcome .success-check{width:23%}
+.welcome .success-bubble{box-shadow:inset 0 2px 3px #d8fff17a,0 0 85px #4be8b65c}
+.welcome-copy{display:grid;text-align:center;gap:6px;position:absolute;top:52%;opacity:0;transform:translateY(10px);filter:blur(5px)}
+.welcome .welcome-copy{position:static;opacity:1;transform:none;filter:none;animation:welcome-in .9s .15s both}
+.welcome-copy strong{font-size:clamp(30px,8vw,44px);letter-spacing:-2px;line-height:1.1}
+.welcome-copy span{font-size:15px;line-height:1.45;color:inherit}
+@keyframes welcome-in{from{opacity:0;transform:translateY(10px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){.success-portal{display:none}}
