@@ -1,0 +1,34 @@
+/* Full-viewport dialog supplies the top layer. Its visible surface follows the source row. */
+dialog.holding-flight-dialog{
+ position:fixed;inset:0;margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;
+ border:0;border-radius:0;background:transparent!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:hidden;color:var(--text);
+}
+.holding-flight-dialog::backdrop{background:transparent;backdrop-filter:none}
+.holding-flight-surface,.holding-flight-preview,.holding-flight-shared,.holding-flight-body{
+ position:absolute;left:0;top:0;transform-origin:0 0;
+}
+.holding-flight-surface{
+ background:linear-gradient(145deg,var(--glass-reflect,transparent),transparent 42%),var(--surface);
+ border:1px solid var(--line);pointer-events:none;will-change:transform;
+}
+.holding-flight-preview{overflow:hidden;pointer-events:none;background:var(--surface);border-radius:10px}
+.holding-flight-preview table{position:absolute;table-layout:fixed}
+.holding-flight-preview td{overflow:hidden}
+.holding-flight-shared{pointer-events:none;will-change:transform}
+.holding-flight-shared .asset-cell,.holding-title-slot .asset-cell{width:max-content;white-space:nowrap}
+.holding-flight-body{
+ overflow:auto;padding:18px;opacity:0;pointer-events:none;
+}
+.holding-flight-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.holding-title-slot{visibility:hidden}
+.holding-title-slot .table-action{font-size:18px;font-weight:700;color:var(--text)}
+.holding-flight-details{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.holding-flight-details .detail-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px}
+.holding-flight-actions{display:flex;justify-content:flex-end;margin-top:16px}
+.holding-source-hidden{visibility:hidden}
+tr[data-holding-index]{cursor:pointer}
+@media(max-width:540px){.holding-flight-body{padding:14px}.holding-flight-details .detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.holding-title-slot{min-width:0;flex:1}
+.holding-title-slot .asset-cell{max-width:100%;white-space:normal}
+.holding-title-slot .table-action{min-width:0;overflow-wrap:anywhere}

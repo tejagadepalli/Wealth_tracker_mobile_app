@@ -1,0 +1,7 @@
+.layout-moving{transform-origin:0 0;will-change:transform,opacity}
+.layout-ghost{position:fixed;z-index:9;pointer-events:none;overflow:hidden;transform-origin:top center;
+ background:var(--surface);color:var(--text);will-change:transform,opacity}
+.layout-ghost table{border-collapse:collapse;white-space:nowrap}
+.layout-ghost button,.layout-ghost input{pointer-events:none}
+.toast.show{animation:none!important}
+@media(prefers-reduced-motion:reduce){.layout-moving,.layout-ghost{will-change:auto}}

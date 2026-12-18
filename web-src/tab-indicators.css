@@ -1,0 +1,14 @@
+/* The shared highlight follows the original active-tab surface. */
+.has-tab-highlight{position:relative;isolation:isolate}
+.has-tab-highlight>.tab-highlight{
+ position:absolute;left:0;top:0;pointer-events:none;z-index:0;
+ transform-origin:0 0;border-radius:10px;
+ background:color-mix(in srgb,var(--accent) 15%,transparent);
+ box-shadow:inset 0 -2px var(--accent);
+}
+.has-tab-highlight>.tab{position:relative;z-index:1}
+.has-tab-highlight>.tab.active{
+ background:transparent!important;box-shadow:none!important;animation:none!important;
+}
+/* Keep the moving tint visible over translucent tab surfaces. */
+.has-tab-highlight>.tab-highlight{z-index:2}

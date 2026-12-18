@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>WealthDash · Personal wealth workspace</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="app" id="app">
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="brand"><span class="brand-mark" data-icon="brand"></span><div class="brand-copy"><strong>WealthDash</strong><small>PERSONAL WORKSPACE</small></div></div>
+  <div class="nav-caption">WORKSPACE</div>
+  <nav id="navigation"></nav>
+  <div class="side-bottom">
+    <div class="privacy-card"><span data-icon="shield"></span><div><strong>Private workspace</strong><small>Stored on this device</small></div></div>
+    <button class="collapse-btn" id="collapse" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar"><span data-icon="panel"></span><span class="side-label">Collapse sidebar</span></button>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="workspace">
+<header class="topbar">
+  <button class="icon-btn mobile-menu" id="menu" aria-label="Open navigation"><span data-icon="menu"></span></button>
+  <div class="breadcrumb"><span>Workspace</span><span class="chev">/</span><strong id="crumb">Overview</strong></div>
+  <div class="top-actions">
+    <div class="header-search" id="headerSearch" role="search">
+      <div class="search-surface">
+        <button class="search-toggle" id="searchOpen" aria-label="Search assets" aria-expanded="false" aria-controls="assetSearchResults" title="Search assets"><span data-icon="search"></span></button>
+        <div class="search-entry" inert>
+          <input id="globalQuery" type="search" placeholder="Search assets" aria-label="Search assets" aria-controls="assetSearchResults" autocomplete="off">
+          <kbd aria-hidden="true">⌘ K</kbd>
+        </div>
+      </div>
+      <div class="header-search-results" id="assetSearchResults" inert hidden></div>
+    </div>
+    <button class="icon-btn" id="themeToggle" data-action="theme" aria-label="Switch color mode"><span class="theme-glyph" aria-hidden="true"></span></button>
+    <button class="icon-btn" id="backup" aria-label="Download backup" title="Download backup"><span data-icon="download"></span></button>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer>WealthDash <span>·</span> Personal finance workspace <span>·</span> Estimates are for planning</footer>
+</div>
+</div>
+<nav class="mobile-nav" id="mobileNav" aria-label="Quick navigation"></nav>
+<div class="palette-dock">
+ <section class="palette-popup" id="palettePopup" role="dialog" aria-label="Choose theme" hidden inert>
+  <div class="palette-title">Theme color</div>
+  <div class="palette-swatches" id="paletteSwatches"></div>
+  <div class="palette-actions"><button id="paletteCancel" class="secondary">Cancel</button><button id="paletteApply" class="primary">Apply</button></div>
+ </section>
+ <button class="palette-trigger" id="paletteTrigger" aria-label="Choose theme color" aria-expanded="false" aria-controls="palettePopup"><span class="palette-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="palette-outline"/><path class="palette-cross" d="M19 5L5 19" pathLength="1"/><g class="palette-dots" fill="currentColor" stroke="none"><circle cx="7.5" cy="10" r="1.6"/><circle cx="11" cy="6.5" r="1.6"/><circle cx="16" cy="8" r="1.6"/></g></svg></span></button>
+</div>
+<dialog id="modal"><div id="modalContent"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>/*SEED*/</script>
+<script>/*MOTION*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

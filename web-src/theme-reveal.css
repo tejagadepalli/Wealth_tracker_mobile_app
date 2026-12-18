@@ -1,0 +1,17 @@
+/* The old snapshot stays still while the new theme spreads from the toggle. */
+html.theme-reveal-active *,html.theme-reveal-active *::before,html.theme-reveal-active *::after{transition:none!important}
+html.theme-reveal-active::view-transition-old(root),
+html.theme-reveal-active::view-transition-new(root) {
+ animation:none;mix-blend-mode:normal;
+}
+html.theme-reveal-active::view-transition-old(root){z-index:1}
+html.theme-reveal-active::view-transition-new(root){z-index:2}
+html.theme-reveal-active::view-transition{pointer-events:none}
+.theme-glyph{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.theme-glyph svg{width:20px;height:20px;display:block}
+.theme-reveal-fallback{position:fixed;inset:0;z-index:2147483646;overflow:hidden;pointer-events:none!important}
+.theme-reveal-fallback *{pointer-events:none!important}
+.theme-reveal-copy{position:absolute;min-height:100vh}
+@media(prefers-reduced-motion:reduce){
+ html.theme-reveal-active::view-transition-old(root),html.theme-reveal-active::view-transition-new(root){animation:none}
+}

@@ -1,0 +1,11 @@
+/* Only selected projection cards receive a transform. Chart hit targets stay flat. */
+#main[data-motion-page="projections"] .projection-tilting {
+ transform-origin: center;
+ will-change: transform;
+}
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+ #main[data-motion-page="projections"] .projection-tilting {
+  transform: none !important;
+  will-change: auto;
+ }
+}

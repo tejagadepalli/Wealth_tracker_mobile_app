@@ -1,0 +1,28 @@
+/* Independent transform channels keep hover, press and magnetic feedback composable. */
+button:not(:disabled){scale:var(--press-scale,1)}
+svg[role="button"]{opacity:clamp(.6,calc(8 * var(--press-scale,1) - 7),1)}
+.magnetic-content{display:inline-flex;align-items:center;justify-content:center;gap:inherit;
+ translate:var(--mag-x,0px) var(--mag-y,0px);pointer-events:none}
+.collapse-btn{position:relative}
+#collapse .panel-direction{transform-origin:15px 12px;transition:transform var(--motion-normal,280ms) ease}
+.collapsed #collapse .panel-direction{transform:rotate(180deg)}
+.motion-off #collapse .panel-direction{transition:none}
+.collapsed .collapse-btn .side-label{
+ display:block;position:absolute;left:100%;top:50%;transform:translateY(-50%);
+ max-width:0;overflow:hidden;white-space:nowrap;opacity:0;
+ transition:max-width var(--motion-normal,280ms) ease,opacity var(--motion-fast,160ms) ease;pointer-events:none;
+}
+.collapsed .collapse-btn:hover .side-label,.collapsed .collapse-btn:focus-visible .side-label{
+ max-width:150px;opacity:1;padding:6px 9px;background:var(--surface2);border-radius:8px;z-index:6;
+}
+.collapsed .collapse-btn:hover svg,.collapsed .collapse-btn:focus-visible svg{translate:-2px 0}
+.collapsed .collapse-btn svg{transition:translate 240ms ease}
+.motion-off button,.motion-off .magnetic-content{scale:1!important;translate:none!important}
+@media(prefers-reduced-motion:reduce){button,.magnetic-content,.collapsed .collapse-btn .side-label{scale:1!important;translate:none!important;transition:none!important}}
+/* The collapsed sidebar control expands over unused space without moving the workspace. */
+@media(min-width:851px){
+ .collapsed .collapse-btn{width:42px;overflow:visible;transition:width var(--motion-normal,280ms) ease;justify-content:flex-start;gap:8px}
+ .collapsed .collapse-btn:hover,.collapsed .collapse-btn:focus-visible{width:155px;background:var(--surface2);border-radius:10px}
+ .collapsed .collapse-btn .side-label{position:static;transform:none;max-width:0;padding:0;background:none;opacity:0;transition:max-width var(--motion-normal,280ms) ease,opacity var(--motion-fast,160ms) ease}
+ .collapsed .collapse-btn:hover .side-label,.collapsed .collapse-btn:focus-visible .side-label{max-width:110px;opacity:1;padding:0;background:none}
+}

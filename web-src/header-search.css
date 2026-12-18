@@ -1,0 +1,24 @@
+.topbar{position:sticky;top:0;z-index:2}
+.top-actions{flex:none}
+.header-search{position:relative;width:39px;height:39px;flex:none;z-index:2;--search-width:39px}
+.search-surface{position:absolute;right:0;top:0;width:39px;height:39px;display:flex;align-items:center;
+ overflow:hidden;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--text);
+ box-shadow:0 3px 10px #0002;box-sizing:border-box}
+.search-toggle{display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;border:0;border-radius:10px;color:var(--muted);background:transparent}
+.search-toggle svg{width:19px;height:19px;display:block}
+.search-toggle:hover,.search-toggle:focus-visible{color:var(--text);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.search-toggle:focus-visible{outline-offset:-3px}
+.search-entry{display:flex;align-items:center;gap:8px;min-width:0;flex:1;opacity:0}
+.search-entry input[type=search]{width:100%;min-width:0;padding:5px 2px;border:0!important;background:none!important;box-shadow:none;color:var(--text);font:inherit;font-size:13px;outline:none}
+.search-entry input:focus-visible{outline:1px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:4px}
+.search-entry input::placeholder{color:var(--muted);opacity:1}
+.search-entry kbd{white-space:nowrap;flex:none}
+.header-search-results{position:absolute;right:0;top:46px;width:var(--search-final-width,340px);max-height:min(340px,55vh);overflow:auto;
+ padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);
+ box-shadow:0 12px 32px #0004;opacity:0;overscroll-behavior:contain}
+.header-search-results[hidden]{display:none}
+.header-search-results .result{width:100%;text-align:left;border:0;border-radius:9px;padding:8px;animation:none}
+.header-search-results .result svg{width:18px;height:18px;flex:none;color:var(--blue)}
+.header-search-results .sub{padding:8px}
+@media(max-width:600px){.search-entry kbd{display:none}.header-search-results{max-height:45vh}
+ .breadcrumb{min-width:0;overflow:hidden}.breadcrumb strong{overflow:hidden;text-overflow:ellipsis}.mobile-menu{flex:none}}

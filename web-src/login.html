@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · WealthDash</title>
+<link rel="stylesheet" href="/login.css">
+<link rel="stylesheet" href="/glass.css">
+<script src="/glass.js" defer></script>
+<script src="/login.js" defer></script>
+</head>
+<body>
+<svg class="filters" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs><filter id="liquid" x="-35%" y="-35%" width="170%" height="170%">
+ <feGaussianBlur in="SourceGraphic" stdDeviation="13" result="blur"/>
+ <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo"/>
+ <feBlend in="SourceGraphic" in2="goo"/>
+ </filter></defs>
+</svg>
+<main class="login-layout">
+ <section class="visual" aria-label="WealthDash">
+  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 3 8-10M15 4h6v6"/></svg></span><span>WealthDash</span></div>
+  <div class="art" aria-hidden="true">
+   <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+   <div class="goo"><i class="blob main-blob"></i><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+   <div class="orb-highlight"></div>
+   <div class="floating-chip"><span class="chip-dot"></span> Private workspace</div>
+  </div>
+  <div class="visual-copy"><div class="eyebrow">PERSONAL WEALTH WORKSPACE</div><h1>Your wealth,<br>in one place.</h1><p>Track investments, plan retirement and explore your financial future.</p></div>
+ </section>
+ <section class="form-area">
+  <div class="form-card">
+   <div class="form-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg></div>
+   <div class="step-indicator" aria-label="Sign-in progress"><i class="current"></i><i></i></div>
+   <div id="panel" class="panel">
+    <div class="eyebrow">WORKSPACE ACCESS</div>
+    <h2 id="title">Welcome back</h2>
+    <p id="description">Enter your six-digit access code to open your workspace.</p>
+    <form id="pinForm">
+     <label for="otp">Access code</label>
+     <div class="otp-wrap">
+      <div class="digits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <input id="otp" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{6}" maxlength="6" required aria-label="Six digit access code">
+     </div>
+     <button class="submit" type="submit"><span>Unlock workspace</span><b aria-hidden="true">→</b></button>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+   </div>
+   <div class="privacy"><span>◈</span> Private access verification</div>
+  </div>
+ </section>
+</main>
+</body>
+</html>
