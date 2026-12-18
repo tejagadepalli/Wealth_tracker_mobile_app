@@ -8,22 +8,6 @@
 - `inventory.json` records capture time, file hashes, source columns and row counts.
 - `prepare_snapshot.py` rebuilds the normalized file from the saved response using explicit column mappings. Run `python3 prepare_snapshot.py`.
 
-## Coverage
-
-| Ledger | Rows |
-| --- | ---: |
-| Indian stocks | 15 |
-| US stocks | 4 |
-| Mutual funds | 1 |
-| Silver | 1 |
-| Gold | 0 |
-| Savings | 4 |
-| Bonds | 0 |
-| Fixed deposits | 0 |
-| Recurring deposits | 0 |
-| EPF | 2 |
-| EPS | 2 |
-
 The response also contains 27 settings entries, including section labels. The normalized snapshot uses the HTML defaults for standalone SIP controls. Blank numeric cells become zero in the normalized file. Consult the raw response to distinguish blanks from actual zeroes and for source-calculated fields. Source settings such as starting salary and salary increment are retained in the raw file even though the current dashboard does not use them.
 
 ## Existing website
