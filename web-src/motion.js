@@ -2,20 +2,11 @@
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
 let motionMode='full',chartFrame=0,countFrame=0,motionEpoch=0;
 let loginIntro=false;
-try{loginIntro=sessionStorage.getItem('wealthdash_intro')==='1';sessionStorage.removeItem('wealthdash_intro')}catch(e){}
 try{loginIntro=sessionStorage.getItem('wealthdash_portal')==='1';sessionStorage.removeItem('wealthdash_portal')}catch(e){}
 function playWorkspaceIntro(){
  if(!motionEnabled()||!document.body.animate)return;
  const veil=document.createElement('div');
  veil.setAttribute('aria-hidden','true');
- veil.style.cssText='position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,#426c79,#132c37 48%,#101c28 85%);';
- document.body.append(veil);
- const animation=veil.animate([
-  {opacity:1,clipPath:'circle(150% at 50% 38%)'},
-  {opacity:.65,offset:.35},
-  {opacity:0,clipPath:'circle(150% at 50% 38%)'}
- ],{duration:1700,easing:'cubic-bezier(.25,.55,.25,1)',fill:'forwards'});
- animation.finished.then(()=>veil.remove(),()=>veil.remove());
  veil.style.cssText='position:fixed;inset:0;z-index:9999;pointer-events:none;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 38%,#426c79,#132c37 48%,#101c28 85%);';
  const bubble=document.createElement('div');
  bubble.style.cssText='width:min(78vw,340px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#e2fff4;text-align:center;border:1px solid #a5ffe090;background:linear-gradient(145deg,#d0fff13b,#3bbf9e20 45%,#0c554e50);box-shadow:inset 0 2px 3px #d8fff17a,0 0 70px #4be8b64d;';
@@ -35,7 +26,6 @@ function playWorkspaceIntro(){
  }
  requestAnimationFrame(frame);
 }
-
 const entranceAnimations=new Set();
 function cancelEntrances(){for(const a of entranceAnimations)a.cancel();entranceAnimations.clear()}
 try{let saved=localStorage.getItem('wealthdash_motion');if(['full','system','reduced'].includes(saved))motionMode=saved}catch(e){}
