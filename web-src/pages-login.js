@@ -19,7 +19,29 @@ async function validate(token){
   if(hash!==PIN_HASH){reject();return}
   sessionStorage.setItem(SESSION_KEY,'1');sessionStorage.setItem('wealthdash_intro','1');entry.classList.add('verified');message.textContent='Workspace unlocked';
   setTimeout(()=>location.replace('dashboard.html'),motion.matches?0:1100);
+  sessionStorage.setItem(SESSION_KEY,'1');entry.classList.add('verified');message.textContent='Workspace unlocked';
+  if(!motion.matches&&typeof Element.prototype.animate==='function'){
+   await successPortal();
+   sessionStorage.setItem('wealthdash_portal','1');
+  }
+  location.replace('dashboard.html');
  }catch(e){busy=false;message.textContent='Unable to unlock. Use HTTPS with browser storage enabled.'}
+}
+async function successPortal(){
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ // The indicators converge before the glass bubble appears.
+ dots.forEach((d,i)=>{d.style.setProperty('--merge-x',((1.5-i)*31)+'px')});
+ await wait(500);
+ const portal=document.createElement('div');portal.className='success-portal';
+ portal.setAttribute('role','status');portal.setAttribute('aria-label','Hi Teja. Now you can see your net worth portfolio.');
+ portal.innerHTML='<div class="success-bubble"><svg class="success-check" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" pathLength="1"/><path d="M29 51l14 14 29-32" pathLength="1"/></svg><div class="welcome-copy"><strong>Hi Teja</strong><span>Now you can see your<br>net worth portfolio.</span></div></div>';
+ document.body.append(portal);
+ await portal.animate([{opacity:0},{opacity:1}],{duration:300,fill:'both'}).finished;
+ portal.classList.add('draw-check');
+ await wait(1250);
+ await wait(450);
+ portal.classList.add('welcome');
+ await wait(2300);
 }
 function key(k){
  if(entry.classList.contains('verified'))return;
