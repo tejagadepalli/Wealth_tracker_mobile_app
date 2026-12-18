@@ -3,6 +3,7 @@ const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
 let motionMode='full',chartFrame=0,countFrame=0,motionEpoch=0;
 let loginIntro=false;
 try{loginIntro=sessionStorage.getItem('wealthdash_intro')==='1';sessionStorage.removeItem('wealthdash_intro')}catch(e){}
+try{loginIntro=sessionStorage.getItem('wealthdash_portal')==='1';sessionStorage.removeItem('wealthdash_portal')}catch(e){}
 function playWorkspaceIntro(){
  if(!motionEnabled()||!document.body.animate)return;
  const veil=document.createElement('div');
@@ -15,6 +16,24 @@ function playWorkspaceIntro(){
   {opacity:0,clipPath:'circle(150% at 50% 38%)'}
  ],{duration:1700,easing:'cubic-bezier(.25,.55,.25,1)',fill:'forwards'});
  animation.finished.then(()=>veil.remove(),()=>veil.remove());
+ veil.style.cssText='position:fixed;inset:0;z-index:9999;pointer-events:none;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 38%,#426c79,#132c37 48%,#101c28 85%);';
+ const bubble=document.createElement('div');
+ bubble.style.cssText='width:min(78vw,340px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#e2fff4;text-align:center;border:1px solid #a5ffe090;background:linear-gradient(145deg,#d0fff13b,#3bbf9e20 45%,#0c554e50);box-shadow:inset 0 2px 3px #d8fff17a,0 0 70px #4be8b64d;';
+ bubble.innerHTML='<svg viewBox="0 0 24 24" style="width:38px;fill:none;stroke:#a2ffda;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12l5 5 9-10"/></svg><strong style="font-size:40px;letter-spacing:-2px">Hi Teja</strong><span>Now you can see your<br>net worth portfolio.</span>';
+ veil.append(bubble);document.body.append(veil);
+ const w=innerWidth,h=innerHeight,r=Math.hypot(w/2,h/2)+4,start=performance.now();
+ const app=document.getElementById('app');
+ const enter=app?.animate([{transform:'scale(.97)',opacity:.5},{transform:'scale(1)',opacity:1}],{duration:1700,easing:'ease-out'});
+ function frame(now){
+  const t=Math.min(1,(now-start)/1700),p=t*t*(3-2*t);
+  bubble.style.opacity=String(Math.max(0,1-t*2.4));
+  bubble.style.transform='scale('+(1+p*2)+')';
+  const radius=p*r;
+  veil.style.maskImage='radial-gradient(circle at 50% 50%,transparent '+radius+'px,#000 '+(radius+2)+'px)';
+  veil.style.webkitMaskImage=veil.style.maskImage;
+  if(t<1)requestAnimationFrame(frame);else veil.remove();
+ }
+ requestAnimationFrame(frame);
 }
 
 const entranceAnimations=new Set();
