@@ -502,12 +502,12 @@ async function syncPreview(){
  if(syncButton){syncButton.disabled=true;syncButton.classList.add('loading')}
  let controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
  try{
-  let res=await fetch(SHEET_URL,{cache:'no-store',signal:controller.signal});if(!res.ok)throw Error('HTTP '+res.status);
+  let res=await fetch(SheetSync.sourceUrl?.()||SHEET_URL,{cache:'no-store',signal:controller.signal});if(!res.ok)throw Error('HTTP '+res.status);
   let incoming=parseSheet(await res.json());
   let count=allKeys.reduce((s,k)=>s+incoming[k].length,0);
   modal('Review sheet refresh','<div class="notice">The sheet contains '+count+' records. Applying replaces your local ledgers and sheet-managed settings. Your standalone SIP controls are retained.</div><p class="sub">'+allKeys.map(k=>esc(k)+' '+incoming[k].length).join(' · ')+'</p>',
    '<button class="secondary" data-action="close">Cancel</button><button class="primary" id="applySheet">Apply refresh</button>');
-  $('applySheet').onclick=()=>{SheetSync.pause();remember();state=incoming;syncTime=new Date().toLocaleString();closeModal();commit('Sheet refresh applied.')};
+  $('applySheet').onclick=()=>{SheetSync.pause();remember();state=incoming;syncTime=new Date().toLocaleString();SheetSync.sourceApplied?.();closeModal();commit('Sheet refresh applied.')};
   if(msg)msg.textContent='Preview ready.';
  }catch(err){if(msg)msg.textContent='Refresh failed. Check the sheet deployment and connection.';notify('Sheet refresh failed. Local data was kept.')}
  finally{clearTimeout(timeout);if(syncButton){syncButton.disabled=false;syncButton.classList.remove('loading')}}
