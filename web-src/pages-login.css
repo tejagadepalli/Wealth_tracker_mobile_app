@@ -84,3 +84,9 @@ footer{font-size:9px;color:#91a7af;letter-spacing:1.7px;font-weight:700}
 .orbit-spark{stroke:#c2ffe5;stroke-width:5;stroke-dasharray:.2 99.8;animation:orbit-travel 12s linear infinite}
 @keyframes orbit-travel{to{stroke-dashoffset:-100}}
 @media(prefers-reduced-motion:reduce){.orbit-runner,.orbit-spark{display:none}}
+/* Keep the entire PIN entry visibly active until focus leaves. */
+.otp-wrap .digits{border-radius:14px;transition:background .25s,box-shadow .25s}
+.otp-wrap:focus-within .digits{background:#234943;box-shadow:0 0 0 4px #83e7ce26,0 0 22px #70d9bd25}
+.otp-wrap:focus-within .digits i{background:#244740;border-color:#67ac99;box-shadow:inset 0 1px #b2ffe51a}
+.otp-wrap:focus-within .digits i.focused{background:#315e52;border-color:#a1f5d9;box-shadow:0 0 0 2px #82e1cb45}
+.otp-wrap:focus-within .digits i.filled{background:#326152;color:#c3ffe6}
