@@ -17,8 +17,6 @@ async function validate(token){
   if(token!==revision)return;
   const hash=[...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,'0')).join('');
   if(hash!==PIN_HASH){reject();return}
-  sessionStorage.setItem(SESSION_KEY,'1');sessionStorage.setItem('wealthdash_intro','1');entry.classList.add('verified');message.textContent='Workspace unlocked';
-  setTimeout(()=>location.replace('dashboard.html'),motion.matches?0:1100);
   sessionStorage.setItem(SESSION_KEY,'1');entry.classList.add('verified');message.textContent='Workspace unlocked';
   if(!motion.matches&&typeof Element.prototype.animate==='function'){
    await successPortal();
