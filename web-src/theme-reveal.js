@@ -1,6 +1,7 @@
 // Theme transitions share one in-flight reveal and can reverse while it is moving.
 const ThemeReveal=(()=>{
- const duration=520;
+ const duration=WealthMotion.config.duration?.theme??1100;
+ const easing=WealthMotion.config.cssEasing?.reveal??'cubic-bezier(.22,.72,.18,1)';
  const radius=(x,y,w,h)=>Math.hypot(Math.max(x,w-x),Math.max(y,h-y));
  const clamp=n=>Math.max(0,Math.min(1,n));
  let flight=null,pending=null,iconMotion=null,iconTarget=null;
@@ -66,7 +67,7 @@ const ThemeReveal=(()=>{
  }
  function fallback(f){
   f.overlay=snapshot();document.documentElement.classList.add('theme-reveal-active');applyState(f,true);
-  f.motion=WealthMotion.spring(0,{physics:WealthMotion.config.gentle,restDelta:.001,restSpeed:.01,
+  f.motion=WealthMotion.tween(0,{duration,easing:WealthMotion.config.easing?.standard??(t=>t*t*(3-2*t)),
    update:p=>{let {x,y,w,h,r}=f;f.overlay.style.clipPath=hole(x,y,r*clamp(p),w,h)},
    finish:p=>{if(p===(f.forward?1:0))finish(f)}
   });
@@ -97,7 +98,7 @@ const ThemeReveal=(()=>{
    if(!f.forward){transition.skipTransition();return}
    try{
     f.animation=document.documentElement.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+f.r+'px at '+x+'px '+y+'px)']},
-     {duration,easing:'cubic-bezier(.22,.72,.18,1)',fill:'both',pseudoElement:'::view-transition-new(root)'});
+     {duration,easing,fill:'both',pseudoElement:'::view-transition-new(root)'});
    }catch(e){
     transition.skipTransition();document.documentElement.classList.remove('theme-reveal-active');
     applyState(f,false);fallback(f);return;
