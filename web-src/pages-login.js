@@ -22,6 +22,7 @@ async function validate(token){
    await successPortal();
    sessionStorage.setItem('wealthdash_portal','1');
   }
+  sessionStorage.setItem('wealthdash_sync_on_login','1');
   location.replace('dashboard.html');
  }catch(e){busy=false;message.textContent='Unable to unlock. Use HTTPS with browser storage enabled.'}
 }
