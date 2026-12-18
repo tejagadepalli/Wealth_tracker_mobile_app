@@ -1,0 +1,14 @@
+.header-sync{height:39px;width:39px;flex:none;display:inline-flex;align-items:center;justify-content:flex-start;
+ overflow:hidden;gap:0;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--surface);
+ color:var(--muted);box-sizing:border-box;white-space:nowrap;box-shadow:0 3px 10px #0002}
+.header-sync:hover,.header-sync:focus-visible{color:var(--text);background:var(--surface2)}
+.header-sync:active{transform:scale(.96)}
+.header-sync-icon{width:37px;height:37px;flex:none;display:grid;place-items:center}
+.header-sync-icon svg{width:19px;height:19px}
+.header-sync-label{font-size:12px;font-weight:650;opacity:0;padding-right:10px}
+.header-sync[data-status="syncing"] .header-sync-icon svg{animation:header-sync-spin .9s linear infinite}
+.header-sync[data-status="success"]{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.header-sync[data-status="error"]{color:var(--bad,var(--muted))}
+@keyframes header-sync-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.header-sync[data-status="syncing"] .header-sync-icon svg{animation:none}}
+@media(max-width:540px){.top-actions{gap:6px}.breadcrumb{min-width:0;overflow:hidden}}
