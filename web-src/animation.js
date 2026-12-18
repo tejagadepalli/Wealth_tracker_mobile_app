@@ -2,8 +2,9 @@
 (function(root){
  'use strict';
  const config=Object.freeze({
-  duration:Object.freeze({fast:160,normal:280,slow:510,chart:620,count:800}),
+  duration:Object.freeze({fast:160,normal:280,slow:510,chart:620,count:800,theme:1100,page:900}),
   easing:Object.freeze({standard:t=>t*t*(3-2*t),out:t=>1-(1-t)**3,linear:t=>t}),
+  cssEasing:Object.freeze({reveal:'cubic-bezier(.22,.72,.18,1)',page:'cubic-bezier(.19,.75,.22,1)'}),
   spring:Object.freeze({mass:1,stiffness:260,damping:28}),
   gentle:Object.freeze({mass:1,stiffness:180,damping:27})
  });
