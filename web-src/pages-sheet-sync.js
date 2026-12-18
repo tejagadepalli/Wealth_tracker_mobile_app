@@ -7,16 +7,6 @@ const SheetSync=(()=>{
  function savePrefs(){try{localStorage.setItem(prefs,JSON.stringify({sheetId,source,sourceAuto,sourceBaseline,revision,auto}))}catch(e){}}
  function connected(){return !!token&&Date.now()<expires}
  function refreshUI(){
-  const main=document.querySelector('#main .page-in');
-  if(main&&page==='overview'){
-   let banner=main.querySelector('#sourceWelcome');
-   const empty=allKeys.every(k=>state[k].length===0);
-   if(empty){
-    if(!banner){main.insertAdjacentHTML('afterbegin','<section class="card" id="sourceWelcome" style="margin-bottom:18px" role="status"></section>');banner=main.querySelector('#sourceWelcome')}
-    const text=!source?'Connect your original Google Sheet to show your portfolio.':checking?'Loading your Google Sheet…':sourceStatus||'Your original sheet is linked. Checking for data.';
-    banner.innerHTML='<div class="card-head"><div><h2>Google Sheet connection</h2><p class="sub">'+esc(text)+'</p></div><button class="secondary" id="sourceWelcomeAction">'+(!source?'Connect sheet':'Check again')+'</button></div>';
-   }else banner?.remove();
-  }
   const box=document.getElementById('sheetBridge');if(!box)return;
   document.body.classList.toggle('source-ready',!!source);
   if(!box.querySelector('#pagesConnect')){
@@ -142,14 +132,15 @@ const SheetSync=(()=>{
  }
  function install(){
   document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;
-   if(b.id==='sourceWelcomeAction'){if(source){sourceAuto=true;savePrefs();checkSource()}else setSource()}else if(b.id==='pagesConnect')connect();else if(b.id==='pagesSheetId')setId();else if(b.id==='pagesSource')setSource();
+   if(b.id==='pagesConnect')connect();else if(b.id==='pagesSheetId')setId();else if(b.id==='pagesSource')setSource();
    else if(b.dataset.bridgeAction==='load')load();else if(b.dataset.bridgeAction==='save')save()});
   document.addEventListener('change',e=>{
    if(e.target.id==='sourceAuto'){sourceAuto=e.target.checked;sourceStatus='';savePrefs();refreshUI()}
    if(e.target.id==='sheetAuto'){auto=e.target.checked&&!!revision&&connected();savePrefs();refreshUI()}});
+  HeaderSync.install(()=>{if(!source){setSource();return}checkSource(true)});
   refreshUI();
   if(SHEET_URL&&sourceAuto===false){sourceAuto=true;savePrefs()}
-  setTimeout(checkSource,1000);
+  setTimeout(()=>checkSource(),1000);
   setInterval(()=>{if(!document.hidden)checkSource()},300000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSource()});
  }
@@ -157,35 +148,43 @@ const SheetSync=(()=>{
   if(!source)return;
   const url=source,baseline=await hash(state);
   if(source!==url)return;
-  sourceBaseline=baseline;sourceStatus='Original sheet loaded. Automatic refresh '+(sourceAuto?'enabled.':'paused.');savePrefs();refreshUI();
+  sourceBaseline=baseline;HeaderSync.set('success');sourceStatus='Original sheet loaded. Automatic refresh '+(sourceAuto?'enabled.':'paused.');savePrefs();refreshUI();
  }
- async function checkSource(){
-  if(!source||!sourceAuto||checking||document.hidden||dialog.open)return;
-  const url=source;checking=true;refreshUI();
+ async function checkSource(manual=false){
+  if(!source||(!sourceAuto&&!manual)||checking||document.hidden||dialog.open)return;
+  const url=source;checking=true;HeaderSync.set('syncing');refreshUI();
+  let outcome='idle';
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
   try{
    const localHash=await hash(state);
-   if(sourceBaseline&&localHash!==sourceBaseline){sourceStatus='Local edits detected. Use Preview original sheet refresh to review changes.';return}
+   if(sourceBaseline&&localHash!==sourceBaseline){
+    sourceStatus='Local edits detected. Use Preview original sheet refresh to review changes.';
+    if(manual)await syncPreview();
+    return
+   }
    const response=await fetch(url,{cache:'no-store',signal:controller.signal});
    if(!response.ok)throw Error('Fetch failed');
    const incoming=parseSheet(await response.json()),remoteHash=await hash(incoming);
-   if(source!==url||!sourceAuto||dialog.open||await hash(state)!==localHash)return;
+   if(source!==url||(!sourceAuto&&!manual)||dialog.open||await hash(state)!==localHash)return;
    if(!sourceBaseline){
-    if(remoteHash===localHash){sourceBaseline=localHash;sourceStatus='Original sheet linked. Automatic refresh enabled.';savePrefs()}
+    if(remoteHash===localHash){sourceBaseline=localHash;sourceStatus='Original sheet linked. Automatic refresh enabled.';outcome='success';savePrefs()}
     else if(localHash===await hash(SEED)&&!dialog.open&&await hash(state)===localHash){
      pause();remember();state=incoming;syncTime=new Date().toLocaleString();
      sourceBaseline=remoteHash;savePrefs();commit('Original sheet loaded automatically.');
-     sourceStatus='Original sheet checked successfully.';
-    }else sourceStatus='Local data exists. Preview the original sheet in Settings before replacing it.';
+     sourceStatus='Original sheet checked successfully.';outcome='success';
+    }else{
+     sourceStatus='Local data exists. Preview the original sheet before replacing it.';
+     if(manual)await syncPreview();
+    }
     return;
    }
    if(remoteHash!==localHash){
     pause();remember();state=incoming;syncTime=new Date().toLocaleString();
     sourceBaseline=remoteHash;savePrefs();commit('Original sheet refreshed automatically.');
    }
-   sourceStatus='Original sheet checked successfully.';
-  }catch(e){sourceStatus='Could not refresh the original sheet. Local data was kept.'}
-  finally{clearTimeout(timeout);checking=false;refreshUI()}
+   sourceStatus='Original sheet checked successfully.';outcome='success';
+  }catch(e){sourceStatus='Could not refresh the original sheet. Local data was kept.';outcome='error';if(manual)notify(sourceStatus)}
+  finally{clearTimeout(timeout);checking=false;HeaderSync.set(outcome);refreshUI()}
  }
  return {install,refreshUI,onChange,pause,sourceApplied,sourceUrl:()=>source,flush:()=>queue};
 })();
