@@ -7,6 +7,16 @@ const SheetSync=(()=>{
  function savePrefs(){try{localStorage.setItem(prefs,JSON.stringify({sheetId,source,sourceAuto,sourceBaseline,revision,auto}))}catch(e){}}
  function connected(){return !!token&&Date.now()<expires}
  function refreshUI(){
+  const main=document.querySelector('#main .page-in');
+  if(main&&page==='overview'){
+   let banner=main.querySelector('#sourceWelcome');
+   const empty=allKeys.every(k=>state[k].length===0);
+   if(empty){
+    if(!banner){main.insertAdjacentHTML('afterbegin','<section class="card" id="sourceWelcome" style="margin-bottom:18px" role="status"></section>');banner=main.querySelector('#sourceWelcome')}
+    const text=!source?'Connect your original Google Sheet to show your portfolio.':checking?'Loading your Google Sheet…':sourceStatus||'Your original sheet is linked. Checking for data.';
+    banner.innerHTML='<div class="card-head"><div><h2>Google Sheet connection</h2><p class="sub">'+esc(text)+'</p></div><button class="secondary" id="sourceWelcomeAction">'+(!source?'Connect sheet':'Check again')+'</button></div>';
+   }else banner?.remove();
+  }
   const box=document.getElementById('sheetBridge');if(!box)return;
   document.body.classList.toggle('source-ready',!!source);
   if(!box.querySelector('#pagesConnect')){
@@ -127,11 +137,11 @@ const SheetSync=(()=>{
   modal('Original sheet URL','<label class="form-field">Apps Script web app URL<input id="pagesSourceInput" type="url" value="'+esc(source)+'" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label><p class="sub">Use the read-only /exec URL from your original sheet integration. It stays in this browser.</p>','<button class="secondary" data-action="close">Cancel</button><button class="primary" id="savePagesSource">Save URL</button>');
   document.getElementById('savePagesSource').onclick=()=>{let url=document.getElementById('pagesSourceInput').value.trim();
    if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)){notify('Enter a valid Apps Script /exec URL.');return}
-   if(source!==url){source=url;sourceBaseline=null;sourceAuto=true;sourceStatus='Preview and apply once to start automatic refresh.'}auto=false;savePrefs();closeModal();refreshUI();notify('URL saved. Preview the original sheet refresh.')};
+   if(source!==url){source=url;sourceBaseline=null;sourceAuto=true;sourceStatus='Checking the original sheet.'}auto=false;savePrefs();closeModal();refreshUI();notify('Original sheet URL saved.');checkSource()};
  }
  function install(){
   document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;
-   if(b.id==='pagesConnect')connect();else if(b.id==='pagesSheetId')setId();else if(b.id==='pagesSource')setSource();
+   if(b.id==='sourceWelcomeAction'){if(source){sourceAuto=true;savePrefs();checkSource()}else setSource()}else if(b.id==='pagesConnect')connect();else if(b.id==='pagesSheetId')setId();else if(b.id==='pagesSource')setSource();
    else if(b.dataset.bridgeAction==='load')load();else if(b.dataset.bridgeAction==='save')save()});
   document.addEventListener('change',e=>{
    if(e.target.id==='sourceAuto'){sourceAuto=e.target.checked;sourceStatus='';savePrefs();refreshUI()}
@@ -149,7 +159,7 @@ const SheetSync=(()=>{
  }
  async function checkSource(){
   if(!source||!sourceAuto||checking||document.hidden||dialog.open)return;
-  const url=source;checking=true;
+  const url=source;checking=true;refreshUI();
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
   try{
    const localHash=await hash(state);
@@ -160,7 +170,11 @@ const SheetSync=(()=>{
    if(source!==url||!sourceAuto||dialog.open||await hash(state)!==localHash)return;
    if(!sourceBaseline){
     if(remoteHash===localHash){sourceBaseline=localHash;sourceStatus='Original sheet linked. Automatic refresh enabled.';savePrefs()}
-    else sourceStatus='Preview and apply the original sheet once to enable automatic refresh.';
+    else if(localHash===await hash(SEED)&&!dialog.open&&await hash(state)===localHash){
+     pause();remember();state=incoming;syncTime=new Date().toLocaleString();
+     sourceBaseline=remoteHash;savePrefs();commit('Original sheet loaded automatically.');
+     sourceStatus='Original sheet checked successfully.';
+    }else sourceStatus='Local data exists. Preview the original sheet in Settings before replacing it.';
     return;
    }
    if(remoteHash!==localHash){
