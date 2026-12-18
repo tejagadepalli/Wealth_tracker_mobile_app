@@ -161,7 +161,12 @@ function nav(){
  });
  $('crumb').textContent=navItems.find(n=>n[0]===page)[1];
 }
-function go(p){selected.clear();page=p;document.body.classList.remove('drawer-open');render();window.scrollTo({top:0,behavior:'auto'})}
+function go(p){
+ if(!navItems.some(n=>n[0]===p))return;
+ const changed=page!==p;PageMotion.cancel();selected.clear();page=p;
+ document.body.classList.remove('drawer-open');render();window.scrollTo({top:0,behavior:'auto'});
+ if(changed)PageMotion.enter();
+}
 function pageHead(kicker,title,sub,action=''){return '<div class="page-head"><div><div class="eyebrow"><i class="dot"></i>'+esc(kicker)+'</div><h1>'+esc(title)+'</h1><p class="sub">'+esc(sub)+'</p></div>'+action+'</div>'}
 function metricCount(value){
  if(typeof value!=='string'||value.includes('•'))return null;
