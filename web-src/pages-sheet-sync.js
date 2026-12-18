@@ -2,8 +2,8 @@
 const SheetSync=(()=>{
  const prefs='wealthdash_pages_sheets_v1',prefix='WealthDash_',marker='WealthDash bridge v1';
  const textFields=new Set(['name','type','item','bank','startDate','maturityDate','issuer','isin','notes','fy']);
- let sheetId='',source='',sourceAuto=true,sourceBaseline=null,sourceStatus='',checking=false,revision=null,auto=false,token='',expires=0,client=null,busy=false,skip=false,queue=Promise.resolve(),message='';
- try{let p=JSON.parse(localStorage.getItem(prefs)||'{}');sheetId=p.sheetId||'';source=p.source||'';sourceAuto=p.sourceAuto!==false;sourceBaseline=p.sourceBaseline||null;revision=p.revision||null;auto=!!p.auto&&!!revision}catch(e){}
+ let sheetId='',source=SHEET_URL,sourceAuto=true,sourceBaseline=null,sourceStatus='',checking=false,revision=null,auto=false,token='',expires=0,client=null,busy=false,skip=false,queue=Promise.resolve(),message='';
+ try{let p=JSON.parse(localStorage.getItem(prefs)||'{}');sheetId=p.sheetId||'';source=SHEET_URL||p.source||'';sourceAuto=p.sourceAuto!==false;sourceBaseline=(!SHEET_URL||SHEET_URL===p.source)?p.sourceBaseline||null:null;revision=p.revision||null;auto=!!p.auto&&!!revision}catch(e){}
  function savePrefs(){try{localStorage.setItem(prefs,JSON.stringify({sheetId,source,sourceAuto,sourceBaseline,revision,auto}))}catch(e){}}
  function connected(){return !!token&&Date.now()<expires}
  function refreshUI(){
@@ -28,6 +28,7 @@ const SheetSync=(()=>{
   const sc=box.querySelector('#sourceControls');sc.hidden=!source;
   sc.querySelector('#sourceAuto').checked=sourceAuto;
   sc.querySelector('#sourceStatus').textContent=sourceStatus||'Checks on opening and every 5 minutes while this page is visible.';
+  box.querySelector('#pagesSource').hidden=!!SHEET_URL;
   box.querySelector('#pagesConnect').textContent=connected()?'Google connected':'Connect Google';
   box.querySelector('#pagesConnect').disabled=!GOOGLE_CLIENT_ID||connected();
   box.querySelector('[data-bridge-controls]').hidden=!(GOOGLE_CLIENT_ID&&connected()&&sheetId);
@@ -147,6 +148,7 @@ const SheetSync=(()=>{
    if(e.target.id==='sourceAuto'){sourceAuto=e.target.checked;sourceStatus='';savePrefs();refreshUI()}
    if(e.target.id==='sheetAuto'){auto=e.target.checked&&!!revision&&connected();savePrefs();refreshUI()}});
   refreshUI();
+  if(SHEET_URL&&sourceAuto===false){sourceAuto=true;savePrefs()}
   setTimeout(checkSource,1000);
   setInterval(()=>{if(!document.hidden)checkSource()},300000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSource()});
