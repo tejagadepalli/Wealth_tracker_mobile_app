@@ -62,7 +62,7 @@ const SheetSync=(()=>{
  async function write(value){
   validateState(value);
   let current=await read();if(current.revision!==revision)throw Error('The sheet changed. Load it before saving again.');
-  let cols=columns(),tables={meta:[[marker]],settings:[['key','json'],...Object.keys(value).filter(k=>k!=='sheetPnl'&&!Object.hasOwn(cols,k)).sort().map(k=>[k,JSON.stringify(value[k])])]};
+  let cols=columns(),tables={meta:[[marker]],settings:[['key','json'],...Object.keys(value).filter(k=>k!=='sheetPnl'&&k!=='sheetDailyPnl'&&!Object.hasOwn(cols,k)).sort().map(k=>[k,JSON.stringify(value[k])])]};
   for(let [k,fields] of Object.entries(cols))tables[k]=[fields,...value[k].map(r=>fields.map(f=>r[f]))];
   let requests=[],ids=new Set(current.sheets.map(s=>s.sheetId));
   for(let [k,rows] of Object.entries(tables)){
@@ -79,7 +79,7 @@ const SheetSync=(()=>{
    requests.push({updateCells:{range:{sheetId:id,startRowIndex:0,endRowIndex:rowCount,startColumnIndex:0,endColumnIndex:columnCount},rows:data,fields:'userEnteredValue'}});
   }
   await api(':batchUpdate',{method:'POST',body:JSON.stringify({requests})});
-  const managed={...value};delete managed.sheetPnl;revision=await hash(managed);savePrefs();
+  const managed={...value};delete managed.sheetPnl;delete managed.sheetDailyPnl;revision=await hash(managed);savePrefs();
  }
  function enqueue(value,manual=false){
   queue=queue.catch(()=>{}).then(async()=>{
@@ -100,7 +100,7 @@ const SheetSync=(()=>{
   }catch(e){message=e.message}finally{busy=false;refreshUI()}
  }
   // The local preference helper is distinct from the workspace undo snapshot.
- function applyLoaded(incoming){rememberWorkspace();if(state.sheetPnl)incoming.sheetPnl=state.sheetPnl;state=incoming;syncTime=new Date().toLocaleString();closeModal();commit('Google Sheets data loaded.')}
+ function applyLoaded(incoming){rememberWorkspace();if(state.sheetDailyPnl)incoming.sheetDailyPnl=state.sheetDailyPnl;state=incoming;syncTime=new Date().toLocaleString();closeModal();commit('Google Sheets data loaded.')}
  function rememberWorkspace(){remember()}
  async function save(){
   if(busy)return;busy=true;refreshUI();
