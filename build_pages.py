@@ -24,7 +24,7 @@ html = html.replace('/*JS*/', bundle(['appearance.js','theme-reveal.js','glass.j
 html = html.replace('<script>', '<script src="https://accounts.google.com/gsi/client" async defer></script>\n<script>', 1)
 html = html.replace('Private workspace', 'Local workspace')
 html = html.replace('<body>', '<body class="pages-hosted">')
-html = html.replace('</style>', '.pages-hosted [data-action="sync"],.pages-hosted #syncMessage{display:none!important}</style>', 1)
+html = html.replace('</style>', '.pages-hosted:not(.source-ready) [data-action="sync"],.pages-hosted:not(.source-ready) #syncMessage{display:none!important}</style>', 1)
 html = html.replace('Original source and optional write-back bridge', 'Connect your Google account to sync dedicated tabs')
 html = html.replace('In the authenticated workspace, edits are saved on the server.', 'Edits are stored in this browser. Google Sheets sync is optional.')
 
