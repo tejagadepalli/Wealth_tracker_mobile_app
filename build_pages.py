@@ -1,6 +1,5 @@
 """Build a public GitHub Pages artifact without any private snapshot or endpoint."""
 from pathlib import Path
-import json, os, re
 import json, os, re, hashlib
 
 root = Path(__file__).resolve().parent
@@ -50,18 +49,19 @@ document.getElementById('lockWorkspace').addEventListener('click',()=>{
 </script></body>""", 1)
 (out / 'dashboard.html').write_text(dashboard)
 
-login = (src / 'login.html').read_text()
-login = login.replace('<link rel="stylesheet" href="/login.css">', '<style>' + (src/'login.css').read_text() + '</style>')
-login = login.replace('<link rel="stylesheet" href="/glass.css">', '')
-login = login.replace('<script src="/glass.js" defer></script>', '')
-script = (src/'pages-login.js').read_text().replace('__PIN_HASH__', hashlib.sha256(b'2208').hexdigest())
-login = login.replace('<script src="/login.js" defer></script>', '')
-login = login.replace('Enter your six-digit access code to open your workspace.', 'Enter your four-digit PIN to open your workspace.')
-login = login.replace('<i></i><i></i><i></i><i></i><i></i><i></i>', '<i></i><i></i><i></i><i></i>')
-login = login.replace('[0-9]{6}', '[0-9]{4}').replace('maxlength="6"', 'maxlength="4"').replace('Six digit access code', 'Four digit PIN')
-login = login.replace('Private workspace', 'Screen lock').replace('Private access verification', 'Convenience lock for this browser')
+# Bundle the current lock screen and fail early on an accidental HTML/CSS upload.
+login = (src / 'pages-login.html').read_text()
+login_css = (src / 'pages-login.css').read_text()
+login_js = (src / 'pages-login.js').read_text()
+if '<!doctype html' in login_css.lower() or '<html' in login_css.lower():
+    raise ValueError('pages-login.css contains HTML. Upload the CSS file to its own path.')
+if 'href="pages-login.css"' not in login or 'id="otp"' not in login:
+    raise ValueError('pages-login.html is missing the stylesheet or PIN field.')
+if '__PIN_HASH__' not in login_js:
+    raise ValueError('pages-login.js is missing the PIN hash placeholder.')
+login = login.replace('<link rel="stylesheet" href="pages-login.css">', '<style>' + login_css + '</style>')
+script = login_js.replace('__PIN_HASH__', hashlib.sha256(b'2208').hexdigest())
 login = login.replace('</body>', '<script>' + script + '</script></body>')
-(out / 'index.html').write_text(html)
 (out / 'index.html').write_text(login)
 (out / '.nojekyll').touch()
 print('Public Pages artifact:', out)
