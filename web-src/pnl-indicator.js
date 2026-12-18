@@ -14,7 +14,7 @@ const PnlIndicator=(()=>{
  }
  function read(raw){
   if(!raw||typeof raw!=='object')return null;
-  const section=Object.entries(raw).find(([k])=>['profitandloss','profitloss','pnl','pnlsummary'].includes(normalize(k)));
+  const section=Object.entries(raw).find(([k])=>normalize(k)==='dailyprofitandloss');
   if(!section)return null;
   let value=section[1];
   if(Array.isArray(value)){
@@ -34,9 +34,9 @@ const PnlIndicator=(()=>{
  const percent=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(2)+'%';
  const sign=n=>n>0?1:n<0?-1:0;
  function markup(data,hidden){
-  if(hidden||!data)return '<span class="pnl-indicator neutral"><span class="pnl-symbol" aria-hidden="true">—</span><span>'+ (hidden?'••••••':'Unavailable')+'</span></span>';
+  if(hidden||!data)return '<span class="pnl-period">1D P&L</span> <span class="pnl-indicator neutral"><span class="pnl-symbol" aria-hidden="true">—</span><span>'+ (hidden?'••••••':'Unavailable')+'</span></span>';
   const s=sign(data.amount);
-  return '<span class="pnl-indicator '+(s>0?'profit':s<0?'loss':'neutral')+'"><svg class="pnl-symbol" viewBox="0 0 18 18" aria-hidden="true"><path d="'+(s===0?'M3 9h12': 'M8 3.5q1-1.7 2 0l6 10q.8 1.5-1 1.5H3q-1.8 0-1-1.5z')+'"/></svg><span class="pnl-amount">'+money(data.amount)+'</span>'+(data.percent===null?'':'<span class="pnl-percent">('+percent(data.percent)+')</span>')+'</span>';
+  return '<span class="pnl-period">1D P&L</span> <span class="pnl-indicator '+(s>0?'profit':s<0?'loss':'neutral')+'"><svg class="pnl-symbol" viewBox="0 0 18 18" aria-hidden="true"><path d="'+(s===0?'M3 9h12': 'M8 3.5q1-1.7 2 0l6 10q.8 1.5-1 1.5H3q-1.8 0-1-1.5z')+'"/></svg><span class="pnl-amount">'+money(data.amount)+'</span>'+(data.percent===null?'':'<span class="pnl-percent">('+percent(data.percent)+')</span>')+'</span>';
  }
  function render(data,hidden){return '<span id="pnlSlot">'+markup(data,hidden)+'<small class="pnl-stale" '+(stale&&!hidden?'':'hidden')+'>Data may be stale</small></span>'}
  function attach(data,hidden){
