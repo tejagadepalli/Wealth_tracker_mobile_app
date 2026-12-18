@@ -1,67 +1,86 @@
-"""Build a public GitHub Pages artifact without any private snapshot or endpoint."""
-from pathlib import Path
-import json, os, re, hashlib
-
-root = Path(__file__).resolve().parent
-src = root / 'web-src'
-out = root / 'dist-pages'
-out.mkdir(exist_ok=True)
-settings = dict(currentAge=30, retirementAge=60, financialYear=2026, inflationRate=6,
-                stepUpRate=7, usdInr=85, otherAssets=0, liabilities=0,
-                include40YrSip=False, sipStartMonthly=0, sipStepUp=7, sipCap=70000, sipReturn=7,
-                cagr=dict(stocks=9, mutualFunds=7, gold=7, silver=7, fds=7, rds=6.5, epf=8.25, bonds=7.5, savings=3.5))
-seed = dict(settings=settings, **{k: [] for k in ('stocks','usStocks','mutualFunds','gold','silver','fds','rds','bonds','savings','epf','eps')})
-source = os.environ.get('WEALTH_SHEET_SOURCE_URL', '').strip()
-if source and not re.fullmatch(r'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec', source):
-    raise ValueError('Invalid Google Apps Script source URL')
-client = os.environ.get('WEALTH_GOOGLE_CLIENT_ID', '').strip()
-if client and not re.fullmatch(r'[A-Za-z0-9_-]+\.apps\.googleusercontent\.com', client):
-    raise ValueError('Invalid Google OAuth client ID')
-def bundle(names):
-    return '\n'.join((src / name).read_text() for name in names)
-html = (src / 'shell.html').read_text()
-html = html.replace('/*CSS*/', bundle(['style.css','management.css','appearance.css','glass.css','palette.css','buttons.css','tab-indicators.css','holding-expansion.css','layout-motion.css','projection-tilt.css','theme-reveal.css','header-search.css','header-sync.css']))
-html = html.replace('/*SEED*/', 'const SEED = '+json.dumps(seed)+';\nconst SHEET_URL = '+json.dumps(source)+';\nconst GOOGLE_CLIENT_ID = '+json.dumps(client)+';')
-html = html.replace('/*MOTION*/', bundle(['animation.js','motion.js']))
-html = html.replace('/*JS*/', bundle(['appearance.js','theme-reveal.js','glass.js','context-icons.js','palette.js','buttons.js','tab-indicators.js','holding-expansion.js','layout-motion.js','projection-tilt.js','header-search.js','header-sync.js','pages-sheet-sync.js','landscape.js','app.js']))
-html = html.replace('<script>', '<script src="https://accounts.google.com/gsi/client" async defer></script>\n<script>', 1)
-html = html.replace('Private workspace', 'Local workspace')
-html = html.replace('<body>', '<body class="pages-hosted">')
-html = html.replace('</style>', '.pages-hosted:not(.source-ready) [data-action="sync"],.pages-hosted:not(.source-ready) #syncMessage{display:none!important}</style>', 1)
-html = html.replace('Original source and optional write-back bridge', 'Connect your Google account to sync dedicated tabs')
-html = html.replace('In the authenticated workspace, edits are saved on the server.', 'Edits are stored in this browser. Google Sheets sync is optional.')
-
-# The Pages PIN is a cosmetic browser lock. The source URL and HTML remain public.
-guard = """<script>
-try {
- if (sessionStorage.getItem('wealthdash_screen_unlocked_v1') !== '1') {
-  document.documentElement.style.display='none'; location.replace('index.html');
- }
-} catch (_) { document.documentElement.style.display='none'; location.replace('index.html'); }
-</script><noscript><style>body{display:none!important}</style>JavaScript is required.</noscript>"""
-dashboard = html.replace('<head>', '<head>' + guard, 1)
-lock = """<button class="icon-btn" id="lockWorkspace" type="button" aria-label="Lock workspace" title="Lock workspace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>"""
-dashboard = dashboard.replace('<button class="icon-btn" id="backup"', lock + '<button class="icon-btn" id="backup"', 1)
-dashboard = dashboard.replace('</body>', """<script>
-document.getElementById('lockWorkspace').addEventListener('click',()=>{
- sessionStorage.removeItem('wealthdash_screen_unlocked_v1');location.replace('index.html');
-});
-</script></body>""", 1)
-(out / 'dashboard.html').write_text(dashboard)
-
-# Bundle the current lock screen and fail early on an accidental HTML/CSS upload.
-login = (src / 'pages-login.html').read_text()
-login_css = (src / 'pages-login.css').read_text()
-login_js = (src / 'pages-login.js').read_text()
-if '<!doctype html' in login_css.lower() or '<html' in login_css.lower():
-    raise ValueError('pages-login.css contains HTML. Upload the CSS file to its own path.')
-if 'href="pages-login.css"' not in login or 'id="otp"' not in login:
-    raise ValueError('pages-login.html is missing the stylesheet or PIN field.')
-if '__PIN_HASH__' not in login_js:
-    raise ValueError('pages-login.js is missing the PIN hash placeholder.')
-login = login.replace('<link rel="stylesheet" href="pages-login.css">', '<style>' + login_css + '</style>')
-script = login_js.replace('__PIN_HASH__', hashlib.sha256(b'2208').hexdigest())
-login = login.replace('</body>', '<script>' + script + '</script></body>')
-(out / 'index.html').write_text(login)
-(out / '.nojekyll').touch()
-print('Public Pages artifact:', out)
+:root{color-scheme:dark;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--ink:#edf5f2;--muted:#a1b6bc;--mint:#8de6cb;--gold:#e6b981;--line:#34505a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:#0b171f;color:var(--ink)}
+.backdrop{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,#24444a 0%,#162e39 38%,#0b171f 76%)}
+.backdrop:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#a1d8d20b 1px,transparent 1px),linear-gradient(90deg,#a1d8d20b 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse,#000 18%,transparent 80%)}
+.ambient-light{position:absolute;inset:-20%;background:radial-gradient(ellipse at 35% 40%,#45bca52c,transparent 32%),radial-gradient(ellipse at 70% 65%,#e8b97020,transparent 28%);animation:ambient-drift 20s ease-in-out infinite alternate;will-change:transform}
+@keyframes ambient-drift{to{transform:translate3d(3%,2%,0) scale(1.07)}}
+.halo{position:absolute;left:50%;top:48%;width:min(82vmin,800px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#7de2ce15,transparent 68%);border:1px solid #9be9d328;box-shadow:0 0 80px #68c8b51c,inset 0 0 65px #68c8b512}
+.halo:after{content:"";position:absolute;inset:-19px;border-radius:50%;border:2px dashed #96dbc528;animation:halo-turn 100s linear infinite}
+@keyframes halo-turn{to{transform:rotate(360deg)}}
+.engraving{display:none}
+.lock-screen{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:94px 18px 36px}
+.brand,.header-status{position:absolute;top:26px;display:flex;align-items:center}
+.brand{left:clamp(18px,4vw,64px);gap:11px;font-size:22px;font-weight:730;letter-spacing:-.9px}
+.brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#b2f5dc,#60bcae);color:#123c35;box-shadow:0 5px 24px #65d4bd30}
+.brand-mark svg{width:23px;height:23px}
+.header-status{right:clamp(18px,4vw,64px);gap:9px;color:var(--muted);font-size:12px;letter-spacing:.02em}
+.status-dot,.vault-caption i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px #82e1cb80}
+.status-divider{height:17px;width:1px;background:var(--line)}
+.header-status time{font-variant-numeric:tabular-nums}
+.form-card{position:relative;isolation:isolate;overflow:hidden;width:min(100%,460px);border:1px solid #41606a;border-radius:27px;background:linear-gradient(145deg,#263d45f5,#14242df8);box-shadow:0 30px 90px #06101885,0 0 60px #64b9aa12,inset 0 1px #ffffff16;animation:card-arrive .9s cubic-bezier(.16,.8,.2,1) both;transition:border-color .35s,box-shadow .35s}
+@keyframes card-arrive{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.card-edge{position:absolute;z-index:3;top:0;left:10%;right:10%;height:2px;background:linear-gradient(90deg,transparent,#8ce6ce 42%,#e6b981 65%,transparent)}
+.card-sheen{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(230px circle at var(--pointer-x,50%) var(--pointer-y,0%),#b3fce50d,transparent 75%)}
+.vault-art{position:relative;height:200px;overflow:hidden;border-bottom:1px solid #35525a;background:radial-gradient(ellipse at 50% 60%,#31585b70,transparent 70%),linear-gradient(155deg,#1b343e,#132731)}
+.vault-art:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#b4e6d50b 1px,transparent 1px),linear-gradient(90deg,#b4e6d50b 1px,transparent 1px);background-size:23px 23px;mask-image:linear-gradient(#000,transparent)}
+.vault-art svg{position:absolute;top:-8px;left:50%;width:100%;height:100%;transform:translateX(-50%) translate(var(--art-x,0px),var(--art-y,0px));transition:transform .35s ease;overflow:visible}
+.vault-dial{opacity:.7}
+.vault-caption{position:absolute;bottom:9px;left:15px;display:flex;align-items:center;gap:6px;color:#a8ccc6;font-size:8px;letter-spacing:1.5px;font-weight:700}
+.vault-caption i{width:5px;height:5px}
+.card-content{position:relative;z-index:3;padding:26px 32px 22px}
+.eyebrow,footer{font-size:10px;letter-spacing:2px;font-weight:720;color:var(--mint)}
+.eyebrow{display:flex;align-items:center;gap:8px}.eyebrow-line{width:18px;height:2px;background:var(--gold);border-radius:3px}
+h1{font-size:clamp(29px,5vw,37px);line-height:1.12;letter-spacing:-1.7px;margin:7px 0 8px}
+#description{margin:0;color:var(--muted);font-size:15px}
+form{margin-top:21px}label{display:block;font-size:13px;font-weight:650;margin-bottom:8px}
+.otp-wrap{position:relative}.digits{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.digits i{display:grid;place-items:center;height:47px;border:1px solid var(--line);border-radius:11px;background:#13252c;color:var(--mint);font-style:normal;font-size:15px;transition:background .25s,border-color .25s,box-shadow .25s,transform .25s}
+.digits i.filled{background:#244b49;border-color:#548e83;transform:translateY(-2px);box-shadow:0 3px 12px #65d4bd20}
+.otp-wrap:focus-within .digits i.focused{border-color:var(--mint);box-shadow:0 0 0 2px #82e1cb35}
+#otp{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text;font:inherit}
+.submit{position:relative;overflow:hidden;display:flex;justify-content:center;align-items:center;gap:12px;width:100%;margin-top:17px;padding:12px 16px;border:0;border-radius:12px;background:linear-gradient(115deg,#b0f3dc,#76cbb7);color:#103632;font:inherit;font-weight:730;cursor:pointer;box-shadow:0 5px 22px #65d4bd24;transition:transform .16s,filter .16s}
+.submit:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}
+.submit:hover:before,.pin-ready .submit:before{animation:button-glint 1.1s ease-out}
+@keyframes button-glint{to{transform:translateX(120%)}}
+.submit:hover{filter:brightness(1.08)}.submit:active{transform:scale(.98)}.submit:focus-visible{outline:2px solid white;outline-offset:3px}
+#message{min-height:18px;margin:7px 0 0;font-size:12px;color:#ffb4a8}#message.success{color:var(--mint)}
+.privacy{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:5px;color:var(--muted);font-size:12px}
+.privacy svg{width:16px;height:16px;color:var(--mint)}
+footer{font-size:9px;color:#91a7af;letter-spacing:1.7px;font-weight:700}
+.form-card:focus-within,.form-card.pin-ready,.form-card.verified{border-color:#6ca899;box-shadow:0 30px 90px #06101885,0 0 45px #68c8b526}
+@media(max-width:480px){.lock-screen{padding:76px 14px 22px;gap:12px}.brand,.header-status{top:16px}.brand{font-size:18px;gap:8px}.brand-mark{width:33px;height:33px}.header-status{font-size:10px;gap:6px}.header-status time,.status-divider{display:none}.form-card{border-radius:22px}.vault-art{height:155px}.card-content{padding:20px 20px 16px}}
+@media(max-height:680px){.lock-screen{justify-content:flex-start;padding-top:68px}.vault-art{height:130px}.card-content{padding-top:16px;padding-bottom:12px}footer{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* A slow reflection passes over the vault glass. */
+.vault-art:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#b9f5e012 47%,#e7fff02b 50%,transparent 62%);transform:translateX(-115%);animation:vault-reflection 9s ease-in-out infinite}
+@keyframes vault-reflection{0%,24%{transform:translateX(-115%)}60%,100%{transform:translateX(115%)}}
+@media(prefers-reduced-motion:reduce){.vault-art:after{animation:none;display:none}}
+/* The live vault is progressively enhanced; the SVG remains as a static fallback. */
+.vault-motion{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .7s}
+.motion-live .vault-motion{opacity:1}
+.vault-art.motion-live>svg{opacity:0}
+.vault-art>svg{transition:opacity .6s,transform .35s ease}
+.vault-readout{position:absolute;right:15px;bottom:12px;display:flex;align-items:end;gap:2px;height:13px;opacity:.75}
+.vault-readout i{display:block;width:3px;height:5px;border-radius:2px;background:var(--mint);transform-origin:bottom;animation:signal-wave 1.8s ease-in-out infinite alternate;animation-delay:calc(var(--n) * -.19s)}
+.vault-readout i:nth-child(1){--n:1}.vault-readout i:nth-child(2){--n:2}.vault-readout i:nth-child(3){--n:3}.vault-readout i:nth-child(4){--n:4}.vault-readout i:nth-child(5){--n:5}.vault-readout i:nth-child(6){--n:6}.vault-readout i:nth-child(7){--n:7}
+@keyframes signal-wave{from{transform:scaleY(.5);opacity:.45}to{transform:scaleY(2.2);opacity:1}}
+.card-edge{left:0;right:0;background:linear-gradient(90deg,transparent 5%,#7de4d1 35%,#e6b981 50%,transparent 70%);background-size:200% 100%;animation:edge-travel 5s linear infinite}
+@keyframes edge-travel{to{background-position:200% 0}}
+.halo{animation:halo-breathe 5s ease-in-out infinite alternate}
+@keyframes halo-breathe{from{opacity:.55;scale:.96}to{opacity:1;scale:1.04}}
+.digits i.filled{animation:digit-charge .4s cubic-bezier(.16,1,.3,1) both}
+@keyframes digit-charge{0%{transform:scale(.9);box-shadow:0 0 0 0 #8de6cb55}65%{transform:translateY(-3px) scale(1.03);box-shadow:0 0 0 4px #8de6cb20}100%{transform:translateY(-2px)}}
+.form-card.rejected{animation:pin-reject .42s ease-in-out;border-color:#e6a18e}
+@keyframes pin-reject{0%,100%{translate:0}20%,60%{translate:-5px}40%,80%{translate:5px}}
+.form-card.verified .vault-art{background:radial-gradient(ellipse at center,#357d6c,#132731 75%)}
+.form-card.verified .card-edge{height:3px;animation-duration:.8s}
+@media(prefers-reduced-motion:reduce){.vault-readout i,.card-edge,.halo,.digits i.filled,.form-card.rejected{animation:none!important}.vault-motion{transition:none}}
+.orbital-tracks{position:absolute;left:50%;top:48%;width:min(94vmin,880px);aspect-ratio:1;transform:translate(-50%,-50%);overflow:visible}
+.orbit-track{stroke:#8bdcc7;stroke-width:1;opacity:.17}
+.outer-track{stroke-dasharray:2 9;opacity:.23}
+.orbit-runner{stroke:#83e7ce;stroke-width:2;stroke-dasharray:12 88;opacity:.65;animation:orbit-travel 12s linear infinite}
+.orbit-runner.reverse{stroke:#e6b981;stroke-width:1.6;stroke-dasharray:7 93;animation-duration:17s;animation-direction:reverse}
+.orbit-spark{stroke:#c2ffe5;stroke-width:5;stroke-dasharray:.2 99.8;animation:orbit-travel 12s linear infinite}
+@keyframes orbit-travel{to{stroke-dashoffset:-100}}
+@media(prefers-reduced-motion:reduce){.orbit-runner,.orbit-spark{display:none}}
