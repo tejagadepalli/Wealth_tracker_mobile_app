@@ -20,10 +20,10 @@ if client and not re.fullmatch(r'[A-Za-z0-9_-]+\.apps\.googleusercontent\.com', 
 def bundle(names):
     return '\n'.join((src / name).read_text() for name in names)
 html = (src / 'shell.html').read_text()
-html = html.replace('/*CSS*/', bundle(['style.css','management.css','appearance.css','glass.css','palette.css','buttons.css','tab-indicators.css','holding-expansion.css','layout-motion.css','projection-tilt.css','theme-reveal.css','header-search.css']))
+html = html.replace('/*CSS*/', bundle(['style.css','management.css','appearance.css','glass.css','palette.css','buttons.css','tab-indicators.css','holding-expansion.css','layout-motion.css','projection-tilt.css','theme-reveal.css','header-search.css','header-sync.css']))
 html = html.replace('/*SEED*/', 'const SEED = '+json.dumps(seed)+';\nconst SHEET_URL = '+json.dumps(source)+';\nconst GOOGLE_CLIENT_ID = '+json.dumps(client)+';')
 html = html.replace('/*MOTION*/', bundle(['animation.js','motion.js']))
-html = html.replace('/*JS*/', bundle(['appearance.js','theme-reveal.js','glass.js','context-icons.js','palette.js','buttons.js','tab-indicators.js','holding-expansion.js','layout-motion.js','projection-tilt.js','header-search.js','pages-sheet-sync.js','landscape.js','app.js']))
+html = html.replace('/*JS*/', bundle(['appearance.js','theme-reveal.js','glass.js','context-icons.js','palette.js','buttons.js','tab-indicators.js','holding-expansion.js','layout-motion.js','projection-tilt.js','header-search.js','header-sync.js','pages-sheet-sync.js','landscape.js','app.js']))
 html = html.replace('<script>', '<script src="https://accounts.google.com/gsi/client" async defer></script>\n<script>', 1)
 html = html.replace('Private workspace', 'Local workspace')
 html = html.replace('<body>', '<body class="pages-hosted">')
