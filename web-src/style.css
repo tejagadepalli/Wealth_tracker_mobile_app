@@ -76,3 +76,14 @@ dialog[open]{animation:none}dialog::backdrop{animation:backdrop-in .25s ease bot
 .hero.sheen-reset:after{animation:none}
 .chart-float:not([hidden]){animation:tip-in .18s ease both}
 @keyframes tip-in{from{opacity:0;transform:translateY(3px) scale(.96)}to{opacity:1;transform:none}}
+/* Sheet P&L stays independent of the selected accent. */
+.pnl-indicator{display:inline-flex;align-items:center;gap:7px;font-size:clamp(16px,2vw,21px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.35;transition:color .3s}
+.pnl-indicator.profit{color:#34c759}.pnl-indicator.loss{color:#ff3b30}.pnl-indicator.neutral{color:#8e8e93}
+.pnl-symbol{width:17px;height:17px;fill:currentColor;stroke:none;flex:none;transition:transform .35s}
+.neutral .pnl-symbol{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hero-meta:has(#pnlSlot){background:none;border:0;gap:12px;flex-wrap:wrap;align-items:center}
+#pnlSlot{display:inline-flex;gap:7px;align-items:center;flex-wrap:wrap}
+.pnl-stale{font-size:11px;color:inherit;opacity:.8}.pnl-stale[hidden]{display:none}
+[data-theme=light] .pnl-indicator.profit{color:#167437}
+[data-theme=light] .pnl-indicator.loss{color:#c5221a}
+@media(prefers-reduced-motion:reduce){.pnl-indicator,.pnl-symbol{transition:none}}
