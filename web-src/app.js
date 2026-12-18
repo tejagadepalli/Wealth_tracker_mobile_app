@@ -79,7 +79,7 @@ function validateState(v){
  for(const k of ['stocks','mutualFunds','gold','silver','fds','rds','epf','bonds','savings'])
   if(!Number.isFinite(v.settings.cagr[k])||v.settings.cagr[k]<0||v.settings.cagr[k]>100)throw Error('Invalid return assumption');
  if(typeof v.settings.include40YrSip!=='boolean')throw Error('Invalid SIP setting');
- if(v.sheetPnl!==undefined&&(!v.sheetPnl||!Number.isFinite(v.sheetPnl.amount)||(v.sheetPnl.percent!==null&&!Number.isFinite(v.sheetPnl.percent))))throw Error('Invalid sheet P&L');
+ if(v.sheetDailyPnl!==undefined&&(!v.sheetDailyPnl||!Number.isFinite(v.sheetDailyPnl.amount)||(v.sheetDailyPnl.percent!==null&&!Number.isFinite(v.sheetDailyPnl.percent))))throw Error('Invalid sheet P&L');
  if(v.favorites!==undefined&&(!Array.isArray(v.favorites)||v.favorites.some(x=>typeof x!=='string')))throw Error('Invalid favorites');
  return v;
 }
@@ -238,7 +238,7 @@ function overview(){
  let stops=nonzero.map(g=>{let start=offset;offset+=g.cur/Math.max(1,s.cur)*100;return g.color+' '+start+'% '+offset+'%'}).join(',');
  let allocation=stops?'conic-gradient('+stops+')':'var(--surface2)';
  let html=pageHead('Personal workspace','Wealth overview','Your portfolio and retirement outlook at a glance.',openButton(masked?'Show amounts':'Hide amounts','mask','eye'));
- html+='<section class="hero"><div><div class="hero-label">'+icon('wallet')+' Total net worth</div><div class="hero-value" '+(masked?'':'data-count-value="'+s.net+'"')+'>'+display(s.net)+'</div><div class="hero-meta">'+PnlIndicator.render(state.sheetPnl,masked)+'<span>FY '+state.settings.financialYear+'</span></div></div><div class="hero-chart">'+wealthLandscape()+'<div class="hero-foot">Portfolio landscape · <button class="replay-link" data-action="replay" title="Replay dashboard motion">↻ Replay motion</button> · Age '+state.settings.currentAge+'–'+end.age+'</div></div></section>';
+ html+='<section class="hero"><div><div class="hero-label">'+icon('wallet')+' Total net worth</div><div class="hero-value" '+(masked?'':'data-count-value="'+s.net+'"')+'>'+display(s.net)+'</div><div class="hero-meta">'+PnlIndicator.render(state.sheetDailyPnl,masked)+'<span>FY '+state.settings.financialYear+'</span></div></div><div class="hero-chart">'+wealthLandscape()+'<div class="hero-foot">Portfolio landscape · <button class="replay-link" data-action="replay" title="Replay dashboard motion">↻ Replay motion</button> · Age '+state.settings.currentAge+'–'+end.age+'</div></div></section>';
  html+='<div class="metrics">'+metric('Invested capital',brief(s.inv),'Across asset ledgers','coins')+metric('Portfolio P&L',brief(s.pnl),'Unrealized and estimated','trend',masked?'':tone(s.pnl))+metric('Retirement corpus',brief(end.nominal),'At age '+end.age,'target')+metric('Estimated EPS / month',brief(s.eps),'Excluded from net worth','pension')+'</div>';
  html+='<div class="chart-grid"><section class="card allocation-card"><div class="card-head"><div><div class="section-kicker">PORTFOLIO</div><h2>Asset allocation</h2><p class="sub">Select an asset to inspect its share</p></div><span class="metric-icon">'+icon('chart')+'</span></div>'+allocationVisual(nonzero.sort((a,b)=>b.cur-a.cur),s.cur)+'</section>'
  html+='<section class="card"><div class="card-head"><div><h2>Wealth trajectory</h2><p class="sub">Explore your projected balance by year</p></div><span class="pill">'+({base:'Base',low:'Conservative',high:'Optimistic'}[scenario])+'</span></div>'+trajectory(rows)+'</section></div>';
@@ -379,7 +379,7 @@ function render(options={}){
  nav();document.querySelectorAll('[data-icon]').forEach(el=>{if(!el.firstElementChild)el.innerHTML=icon(el.dataset.icon)});
 
  $('main').innerHTML='<div class="page-in">'+({overview,ledgers:ledgerPage,pension:pensionPage,projections:projectionPage,settings:settingsPage}[page])()+'</div>';
- if(page==='overview'){bindChart(project(scenario));PnlIndicator.attach(state.sheetPnl,masked)}
+ if(page==='overview'){bindChart(project(scenario));PnlIndicator.attach(state.sheetDailyPnl,masked)}
  if(page==='ledgers'){
   bindLedgerSelection();
   $('ledgerQuery').oninput=e=>{query=e.target.value;refreshLedgerResults('filter')};
@@ -487,9 +487,10 @@ const sourceFields={
 function parseSheet(raw){
  let next=copy(state),s=raw.settings;
  const reported=PnlIndicator.read(raw);
- if(reported)next.sheetPnl=reported;
- else if(!next.sheetPnl)delete next.sheetPnl;
- PnlIndicator.setStale(!reported&&!!next.sheetPnl);
+ if(reported)next.sheetDailyPnl=reported;
+ else delete next.sheetDailyPnl;
+ delete next.sheetPnl;
+ PnlIndicator.setStale(!reported&&!!next.sheetDailyPnl);
  if(!s||typeof s!=='object')throw Error('Missing sheet settings');
  const num=v=>{if(v===''||v==null)return 0;let n=Number(String(v).replace(/[₹$,%\s,]/g,''));if(!Number.isFinite(n))throw Error('Invalid number in sheet');return n};
  const pct=v=>{let n=num(v);return n>0&&n<1?n*100:n};
