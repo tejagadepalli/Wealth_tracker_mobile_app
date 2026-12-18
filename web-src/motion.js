@@ -1,6 +1,22 @@
 // Motion is progressive enhancement. All content remains visible without animation.
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
 let motionMode='full',chartFrame=0,countFrame=0,motionEpoch=0;
+let loginIntro=false;
+try{loginIntro=sessionStorage.getItem('wealthdash_intro')==='1';sessionStorage.removeItem('wealthdash_intro')}catch(e){}
+function playWorkspaceIntro(){
+ if(!motionEnabled()||!document.body.animate)return;
+ const veil=document.createElement('div');
+ veil.setAttribute('aria-hidden','true');
+ veil.style.cssText='position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,#426c79,#132c37 48%,#101c28 85%);';
+ document.body.append(veil);
+ const animation=veil.animate([
+  {opacity:1,clipPath:'circle(150% at 50% 38%)'},
+  {opacity:.65,offset:.35},
+  {opacity:0,clipPath:'circle(150% at 50% 38%)'}
+ ],{duration:1700,easing:'cubic-bezier(.25,.55,.25,1)',fill:'forwards'});
+ animation.finished.then(()=>veil.remove(),()=>veil.remove());
+}
+
 const entranceAnimations=new Set();
 function cancelEntrances(){for(const a of entranceAnimations)a.cancel();entranceAnimations.clear()}
 try{let saved=localStorage.getItem('wealthdash_motion');if(['full','system','reduced'].includes(saved))motionMode=saved}catch(e){}
@@ -127,7 +143,9 @@ function animateCount(prev,force){
   if(!entry){
    let from=force?0:hero?(prev?.number??0):(prev?.metrics?.[el.dataset.metricKey]??0);
    let magnitude=Math.max(1,Math.abs(target));
-   entry=WealthMotion.spring(from,{physics:WealthMotion.config.gentle,restDelta:magnitude*.00001,restSpeed:magnitude*.0001});
+   entry=loginIntro&&page==='overview'
+    ? WealthMotion.tween(0,{duration:2600,easing:t=>t*t*(3-2*t)})
+    : WealthMotion.spring(from,{physics:WealthMotion.config.gentle,restDelta:magnitude*.00001,restSpeed:magnitude*.0001});
    countSprings.set(key,entry);
   }
   el.setAttribute('aria-label',final);
@@ -151,9 +169,10 @@ function observeViewport(){
 }
 function runMotion(prev,options={}){
  let main=document.querySelector('#main');if(main&&!options.chartsOnly)main.dataset.motionPage=page;
- if(!motionEnabled())return;
+ if(!motionEnabled()){loginIntro=false;return;}
  if(!options.chartsOnly)observeViewport();
  let changed=!prev||prev.page!==page,force=!!options.force;
+ if(loginIntro&&!options.chartsOnly)playWorkspaceIntro();
  if(!options.chartsOnly){
   if(changed||force){
    if(force){let hero=document.querySelector('.hero');if(hero){hero.classList.add('sheen-reset');void hero.offsetWidth;hero.classList.remove('sheen-reset')}}
@@ -162,7 +181,7 @@ function runMotion(prev,options={}){
    nodes.forEach((el,i)=>{if(!el.animate)return;let a=el.animate([
     {opacity:0,transform:'translateY(15px) scale(.985)'},
     {opacity:1,transform:'none'}
-   ],{duration:motionMode==='system'?WealthMotion.config.duration.normal:WealthMotion.config.duration.slow,delay:motionMode==='system'?0:i*35,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
+   ],{duration:loginIntro?1700:motionMode==='system'?WealthMotion.config.duration.normal:WealthMotion.config.duration.slow,delay:loginIntro?i*140:motionMode==='system'?0:i*35,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
     entranceAnimations.add(a);a.finished.then(()=>entranceAnimations.delete(a),()=>entranceAnimations.delete(a));
    });
    document.querySelectorAll('.donut').forEach(el=>{el.classList.remove('sweep-in');void el.offsetWidth;el.classList.add('sweep-in')});
@@ -171,6 +190,7 @@ function runMotion(prev,options={}){
   if(motionMode!=='system')animateCount(prev,force);
  }
  animateCharts(prev,force);
+ if(!options.chartsOnly)loginIntro=false;
 }
 function replayMotion(){if(!motionEnabled()){notify('Motion is reduced in your preferences.');return}runMotion(null,{force:true})}
 let modalMotion=null;
