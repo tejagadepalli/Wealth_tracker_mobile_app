@@ -1,6 +1,7 @@
 """Build a public GitHub Pages artifact without any private snapshot or endpoint."""
 from pathlib import Path
 import json, os, re
+import json, os, re, hashlib
 
 root = Path(__file__).resolve().parent
 src = root / 'web-src'
@@ -31,6 +32,36 @@ html = html.replace('</style>', '.pages-hosted:not(.source-ready) [data-action="
 html = html.replace('Original source and optional write-back bridge', 'Connect your Google account to sync dedicated tabs')
 html = html.replace('In the authenticated workspace, edits are saved on the server.', 'Edits are stored in this browser. Google Sheets sync is optional.')
 
+# The Pages PIN is a cosmetic browser lock. The source URL and HTML remain public.
+guard = """<script>
+try {
+ if (sessionStorage.getItem('wealthdash_screen_unlocked_v1') !== '1') {
+  document.documentElement.style.display='none'; location.replace('index.html');
+ }
+} catch (_) { document.documentElement.style.display='none'; location.replace('index.html'); }
+</script><noscript><style>body{display:none!important}</style>JavaScript is required.</noscript>"""
+dashboard = html.replace('<head>', '<head>' + guard, 1)
+lock = """<button class="icon-btn" id="lockWorkspace" type="button" aria-label="Lock workspace" title="Lock workspace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>"""
+dashboard = dashboard.replace('<button class="icon-btn" id="backup"', lock + '<button class="icon-btn" id="backup"', 1)
+dashboard = dashboard.replace('</body>', """<script>
+document.getElementById('lockWorkspace').addEventListener('click',()=>{
+ sessionStorage.removeItem('wealthdash_screen_unlocked_v1');location.replace('index.html');
+});
+</script></body>""", 1)
+(out / 'dashboard.html').write_text(dashboard)
+
+login = (src / 'login.html').read_text()
+login = login.replace('<link rel="stylesheet" href="/login.css">', '<style>' + (src/'login.css').read_text() + '</style>')
+login = login.replace('<link rel="stylesheet" href="/glass.css">', '')
+login = login.replace('<script src="/glass.js" defer></script>', '')
+script = (src/'pages-login.js').read_text().replace('__PIN_HASH__', hashlib.sha256(b'2208').hexdigest())
+login = login.replace('<script src="/login.js" defer></script>', '')
+login = login.replace('Enter your six-digit access code to open your workspace.', 'Enter your four-digit PIN to open your workspace.')
+login = login.replace('<i></i><i></i><i></i><i></i><i></i><i></i>', '<i></i><i></i><i></i><i></i>')
+login = login.replace('[0-9]{6}', '[0-9]{4}').replace('maxlength="6"', 'maxlength="4"').replace('Six digit access code', 'Four digit PIN')
+login = login.replace('Private workspace', 'Screen lock').replace('Private access verification', 'Convenience lock for this browser')
+login = login.replace('</body>', '<script>' + script + '</script></body>')
 (out / 'index.html').write_text(html)
+(out / 'index.html').write_text(login)
 (out / '.nojekyll').touch()
 print('Public Pages artifact:', out)
